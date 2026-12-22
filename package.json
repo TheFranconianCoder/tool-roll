@@ -1,0 +1,59 @@
+{
+    "name": "tool-roll",
+    "version": "0.1.0",
+    "description": "Svelte component library for dense, keyboard-first tool UIs.",
+    "license": "MPL-2.0",
+    "author": "The Franconian Coder",
+    "homepage": "https://github.com/TheFranconianCoder/tool-roll#readme",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/TheFranconianCoder/tool-roll.git"
+    },
+    "bugs": {
+        "url": "https://github.com/TheFranconianCoder/tool-roll/issues"
+    },
+    "keywords": [
+        "svelte",
+        "svelte-5",
+        "typescript",
+        "component-library",
+        "design-system",
+        "ui-components",
+        "shiki"
+    ],
+    "type": "module",
+    "packageManager": "pnpm@11.13.1",
+    "files": [
+        "src"
+    ],
+    "svelte": "./src/lib/index.ts",
+    "types": "./src/lib/index.ts",
+    "exports": {
+        ".": {
+            "types": "./src/lib/index.ts",
+            "svelte": "./src/lib/index.ts",
+            "default": "./src/lib/index.ts"
+        },
+        "./style.css": "./src/lib/styles/tool-roll.css"
+    },
+    "scripts": {
+        "dev": "pnpm --dir demo dev",
+        "build": "pnpm build:lib && pnpm --dir demo build",
+        "build:lib": "svelte-package -i src/lib -o dist",
+        "preview": "pnpm --dir demo preview",
+        "check": "svelte-check --tsconfig ./tsconfig.json && pnpm --dir demo check"
+    },
+    "peerDependencies": {
+        "svelte": "^5.0.0"
+    },
+    "devDependencies": {
+        "@sveltejs/package": "^4.0.1",
+        "@sveltejs/ts-content-mapper": "^0.2.2",
+        "svelte": "^5.57.2",
+        "svelte-check": "^4.8.2",
+        "typescript": "^7.1.2"
+    },
+    "dependencies": {
+        "shiki": "^4.7.0"
+    }
+}

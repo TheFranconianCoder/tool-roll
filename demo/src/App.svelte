@@ -1,0 +1,1672 @@
+<script lang="ts">
+    import { onMount, tick } from 'svelte';
+
+    import {
+        Accordion,
+        ActionMenu,
+        Alert,
+        AppLayout,
+        Avatar,
+        Badge,
+        Breadcrumb,
+        Button,
+        Calendar,
+        Checkbox,
+        Chip,
+        CodeBlock,
+        Combobox,
+        CommandPalette,
+        ConfirmDialog,
+        DatePicker,
+        Dialog,
+        DiffView,
+        Drawer,
+        EmptyState,
+        Fieldset,
+        FormField,
+        Icon,
+        IconButton,
+        Input,
+        Kbd,
+        KeyValueList,
+        Lamp,
+        ListRow,
+        LoadingBlock,
+        LogLine,
+        MultiSelect,
+        PageHeader,
+        Pagination,
+        ProgressBar,
+        RadioGroup,
+        RangeSlider,
+        SearchInput,
+        SectionList,
+        Segmented,
+        Select,
+        SelectMenu,
+        Separator,
+        Shortcut,
+        SidebarNav,
+        Skeleton,
+        Spinner,
+        Stat,
+        Switch,
+        Table,
+        Tabs,
+        Textarea,
+        Timeline,
+        ToastHost,
+        Toggle,
+        Toolbar,
+        Tooltip,
+        VirtualList,
+        applyTheme,
+        icons,
+        toast,
+        type AccordionItem,
+        type BreadcrumbItem,
+        type CommandItem,
+        type DiffLine,
+        type IconName,
+        type KeyValueItem,
+        type LogLevel,
+        type MenuItem,
+        type NavItem,
+        type RadioOption,
+        type SectionListSection,
+        type SegmentOption,
+        type SelectMenuOption,
+        type SelectOption,
+        type TableColumn,
+        type TabItem,
+        type ThemeMode,
+        type TimelineItem,
+        type ToastTone,
+    } from 'tool-roll';
+
+    import DemoCard from './DemoCard.svelte';
+    import { sourceModal } from './sourceModal.svelte';
+
+    const sections = [
+        {
+            id: 'layouts',
+            label: 'Layouts',
+            summary: 'Application shells with optional sidebar and top bar, headers, navigation and structural primitives.',
+            components: ['AppLayout', 'Card', 'PageHeader', 'Breadcrumb', 'Toolbar', 'SidebarNav', 'Avatar', 'Separator'],
+        },
+        {
+            id: 'tokens',
+            label: 'Design tokens',
+            summary: 'Palette, typography, radii and theme tokens for light and dark surfaces.',
+            components: ['Palette', 'Typography', 'Icons'],
+        },
+        {
+            id: 'actions',
+            label: 'Buttons & indicators',
+            summary: 'Buttons, toggles, tooltips, status lamps, badges, chips and shortcuts.',
+            components: ['Button', 'IconButton', 'Toggle', 'Tooltip', 'Badge', 'Chip', 'Kbd', 'Lamp', 'Shortcut', 'Spinner'],
+        },
+        {
+            id: 'forms',
+            label: 'Forms & selections',
+            summary: 'Inputs, menus, checkboxes, switches, radios, sliders, calendars and pickers.',
+            components: [
+                'FormField',
+                'Fieldset',
+                'Input',
+                'Textarea',
+                'SearchInput',
+                'Select',
+                'SelectMenu',
+                'Combobox',
+                'MultiSelect',
+                'Checkbox',
+                'Switch',
+                'Segmented',
+                'RadioGroup',
+                'RangeSlider',
+                'Calendar',
+                'DatePicker',
+            ],
+        },
+        {
+            id: 'lists',
+            label: 'Lists, diff & code',
+            summary: 'Interactive rows, detail lists, windowed lists, highlighted code, unified diffs and log lines.',
+            components: ['ListRow', 'SectionList', 'KeyValueList', 'VirtualList', 'CodeBlock', 'DiffView', 'LogLine'],
+        },
+        {
+            id: 'data',
+            label: 'Data & indicators',
+            summary: 'Stats, determinate progress bars and dense tables.',
+            components: ['Stat', 'ProgressBar', 'Table'],
+        },
+        {
+            id: 'navigation',
+            label: 'Navigation & disclosure',
+            summary: 'Tabs, accordions, pagination and vertical event history.',
+            components: ['Tabs', 'Accordion', 'Pagination', 'Timeline'],
+        },
+        {
+            id: 'feedback',
+            label: 'Alerts & feedback',
+            summary: 'Inline alerts, toasts, empty states and loading placeholders.',
+            components: ['Alert', 'ToastHost', 'EmptyState', 'Skeleton', 'LoadingBlock'],
+        },
+        {
+            id: 'overlays',
+            label: 'Dialogs & palette',
+            summary: 'Dialogs, drawers, anchored menus and the keyboard command palette.',
+            components: ['Dialog', 'ConfirmDialog', 'ActionMenu', 'Drawer', 'CommandPalette'],
+        },
+    ];
+
+    const iconNames = Object.keys(icons) as IconName[];
+
+    const swatches = [
+        { name: 'Page background', token: '--tr-bg', light: '#f7f5f1', dark: '#0c0f13' },
+        { name: 'Sidebar', token: '--tr-bg-sidebar', light: '#f2efe9', dark: '#0f1318' },
+        { name: 'Elevated surface', token: '--tr-bg-elevated', light: '#fffefb', dark: '#141920' },
+        { name: 'Muted surface', token: '--tr-bg-muted', light: '#efebe4', dark: '#191f27' },
+        { name: 'Structural line', token: '--tr-line-strong', light: '#d4ccbe', dark: '#303a46' },
+        { name: 'Signal accent', token: '--tr-accent', light: '#c2410c', dark: '#fb923c' },
+        { name: 'Success', token: '--tr-success', light: '#2f7d4f', dark: '#4ade80' },
+        { name: 'Warning', token: '--tr-warning', light: '#a16207', dark: '#fbbf24' },
+        { name: 'Danger', token: '--tr-danger', light: '#b42318', dark: '#f87171' },
+        { name: 'Info', token: '--tr-info', light: '#2563eb', dark: '#60a5fa' },
+    ];
+
+    const roleOptions: SelectOption[] = [
+        { value: 'maintainer', label: 'Maintainer' },
+        { value: 'reviewer', label: 'Reviewer' },
+        { value: 'observer', label: 'Observer' },
+        { value: 'archived', label: 'Archived (disabled)', disabled: true },
+    ];
+
+    const cadenceOptions: SelectMenuOption[] = [
+        { value: 'daily', label: 'Every day', meta: 'P1D' },
+        { value: 'weekly', label: 'Every week', meta: 'P1W' },
+        { value: 'monthly', label: 'Every month', meta: 'P1M' },
+        { value: 'quarterly', label: 'Every quarter', meta: 'P3M' },
+        { value: 'yearly', label: 'Every year', meta: 'P1Y' },
+        { value: 'custom', label: 'Custom rule (planned)', meta: 'RRULE', disabled: true },
+    ];
+
+    const viewOptions: SegmentOption[] = [
+        { value: 'list', label: 'List' },
+        { value: 'board', label: 'Board' },
+        { value: 'calendar', label: 'Calendar' },
+    ];
+
+    const tabItems: TabItem[] = [
+        { id: 'overview', label: 'Overview', count: 4 },
+        { id: 'occurrences', label: 'Occurrences', count: 28 },
+        { id: 'history', label: 'History' },
+    ];
+
+    const menuItems: MenuItem[] = [
+        { id: 'edit', label: 'Edit routine', icon: 'settings', shortcut: '⌘ E' },
+        { id: 'duplicate', label: 'Duplicate routine', icon: 'copy' },
+        { id: 'sync', label: 'Sync now', icon: 'refresh', description: 'Push local documents' },
+        { id: 'delete', label: 'Delete routine', icon: 'trash', tone: 'danger', separatorBefore: true },
+    ];
+
+    const breadcrumbItems: BreadcrumbItem[] = [
+        { label: 'Codebook', href: '#top' },
+        { label: 'Turnus', href: '#top' },
+        { label: 'Routines' },
+        { label: 'Check heating filters' },
+    ];
+
+    const navItems: NavItem[] = [
+        { id: 'overview', label: 'Overview', icon: 'grid' },
+        { id: 'routines', label: 'Routines', icon: 'repeat', count: 12 },
+        { id: 'history', label: 'History', icon: 'clock' },
+        { id: 'settings', label: 'Settings', icon: 'settings' },
+    ];
+
+    const kvItems: KeyValueItem[] = [
+        { key: 'Namespace', value: 'turnus', mono: true },
+        { key: 'Documents', value: '1,284', mono: true },
+        { key: 'Last sync', value: '2 minutes ago', tone: 'success' },
+        { key: 'Transport', value: 'Not configured', tone: 'warning' },
+    ];
+
+    const radioOptions: RadioOption[] = [
+        { value: 'daily', label: 'Daily', description: 'Every calendar day.' },
+        { value: 'weekly', label: 'Weekly', description: 'Same weekday each week.' },
+        { value: 'monthly', label: 'Monthly', description: 'Same day each month.' },
+    ];
+
+    const sectionListSections: SectionListSection<{
+        id: string;
+        title: string;
+        description: string;
+        meta: string;
+        icon: IconName;
+    }>[] = [
+        {
+            id: 'today',
+            title: 'Today',
+            items: [
+                {
+                    id: 'heating',
+                    title: 'Check heating filters',
+                    description: 'Household maintenance',
+                    meta: 'P3M · due today',
+                    icon: 'repeat',
+                },
+                {
+                    id: 'smoke',
+                    title: 'Test smoke detectors',
+                    description: 'Safety check',
+                    meta: 'P6M · 18:00',
+                    icon: 'shield-check',
+                },
+                {
+                    id: 'boiler',
+                    title: 'Inspect boiler pressure',
+                    description: 'Utility check',
+                    meta: 'P1M · 20:30',
+                    icon: 'activity',
+                },
+            ],
+        },
+        {
+            id: 'this-week',
+            title: 'This week',
+            items: [
+                {
+                    id: 'water',
+                    title: 'Replace water filters',
+                    description: 'Household maintenance',
+                    meta: 'P6M · 2027-02-03',
+                    icon: 'filter',
+                },
+                {
+                    id: 'insurance',
+                    title: 'Review insurance policies',
+                    description: 'Administrative',
+                    meta: 'P1Y · 2027-04-01',
+                    icon: 'file-text',
+                },
+                {
+                    id: 'meter',
+                    title: 'Submit meter readings',
+                    description: 'Utilities',
+                    meta: 'P1M · 2027-01-31',
+                    icon: 'clock',
+                },
+            ],
+        },
+        {
+            id: 'later',
+            title: 'Later',
+            items: [
+                {
+                    id: 'roof',
+                    title: 'Inspect roof gutters',
+                    description: 'Seasonal maintenance',
+                    meta: 'P1Y · 2027-05-18',
+                    icon: 'home',
+                },
+                {
+                    id: 'supplies',
+                    title: 'Order replacement filters',
+                    description: 'Supplies',
+                    meta: 'P2Y · 2027-09-01',
+                    icon: 'inbox',
+                },
+            ],
+        },
+    ];
+
+    const multiOptions: SelectMenuOption[] = [
+        { value: 'reminders', label: 'Local reminders', meta: 'device' },
+        { value: 'sync', label: 'Sync after changes', meta: 'syncraft' },
+        { value: 'digest', label: 'Weekly digest', meta: 'summary' },
+        { value: 'widget', label: 'Home screen widget', meta: 'android' },
+    ];
+
+    const accordionItems: AccordionItem[] = [
+        {
+            id: 'local',
+            title: 'Local-first storage',
+            description: 'Where documents and history live',
+            content:
+                'Every routine is stored in the local vault first. Sync transports are optional and never required to open the workspace.',
+        },
+        {
+            id: 'sync',
+            title: 'Sync transport',
+            description: 'When changes leave the device',
+            content:
+                'Changes queue locally and flush when a transport is configured. Conflicts resolve by the later device timestamp.',
+        },
+        {
+            id: 'reminders',
+            title: 'Local reminders',
+            description: 'Scheduling without a push server',
+            content:
+                'Reminder windows are registered with the operating system and re-derived after each occurrence completes.',
+        },
+    ];
+
+    const diffLines: DiffLine[] = [
+        { kind: 'meta', content: '@@ -1,4 +1,4 @@' },
+        { kind: 'context', oldNo: 1, newNo: 1, content: 'routine: Check heating filters' },
+        { kind: 'remove', oldNo: 2, content: 'cadence: P1M' },
+        { kind: 'add', newNo: 2, content: 'cadence: P3M' },
+        { kind: 'context', oldNo: 3, newNo: 3, content: 'nextDue: 2027-01-12' },
+    ];
+
+    const logLines: Array<{ time: string; level: LogLevel; source: string; message: string }> = [
+        { time: '09:14:02', level: 'info', source: 'syncraft', message: 'namespace turnus opened locally' },
+        { time: '09:14:03', level: 'debug', source: 'syncraft', message: '1,284 documents indexed' },
+        { time: '09:14:18', level: 'warn', source: 'transport', message: 'no remote configured; staying offline' },
+        { time: '09:15:41', level: 'error', source: 'transport', message: 'unable to reach peer 192.168.1.24:7340' },
+    ];
+
+    const columns: TableColumn[] = [
+        { key: 'task', label: 'Task' },
+        { key: 'cadence', label: 'Cadence', mono: true },
+        { key: 'next', label: 'Next due', mono: true },
+        { key: 'state', label: 'State', align: 'right' },
+    ];
+
+    const rows: Record<string, unknown>[] = [
+        { task: 'Check heating filters', cadence: 'P3M', next: '2027-01-12', state: 'Active' },
+        { task: 'Replace water filters', cadence: 'P6M', next: '2027-02-03', state: 'Active' },
+        { task: 'Review insurance policies', cadence: 'P1Y', next: '2027-04-01', state: 'Paused' },
+        { task: 'Test smoke detectors', cadence: 'P6M', next: '2027-05-18', state: 'Active' },
+    ];
+
+    const timelineItems: TimelineItem[] = [
+        {
+            id: 'created',
+            title: 'Routine created',
+            meta: '2026-12-21 09:14',
+            description: 'Turnus stored the series locally before any sync transport was configured.',
+            tone: 'accent',
+        },
+        {
+            id: 'completed',
+            title: 'Occurrence completed',
+            meta: '2026-12-21 18:42',
+            description: 'Immutable completion event written on Android; desktop derived the next due date after sync.',
+            tone: 'success',
+        },
+        {
+            id: 'changed',
+            title: 'Rule edited',
+            meta: '2026-12-22 07:05',
+            description: 'Interval moved from monthly to every six weeks for future occurrences only.',
+            tone: 'warning',
+        },
+        {
+            id: 'device',
+            title: 'New device paired',
+            meta: '2026-12-22 08:30',
+            description: 'Local reminder schedule registered without a push server.',
+        },
+    ];
+
+    const paletteItems: CommandItem[] = [
+        {
+            id: 'new-task',
+            label: 'New recurring task',
+            description: 'Draft a routine in Turnus',
+            group: 'Tasks',
+            icon: 'repeat',
+            hint: '⌘ N',
+            keywords: ['create', 'routine', 'chore'],
+        },
+        {
+            id: 'quick-capture',
+            label: 'Open quick capture',
+            description: 'Desktop tray hotkey entry point',
+            group: 'Tasks',
+            icon: 'plus',
+            hint: '⌘ ⇧ Space',
+        },
+        {
+            id: 'sync-now',
+            label: 'Sync now',
+            description: 'Pull and push Syncraft documents',
+            group: 'Data',
+            icon: 'refresh',
+            keywords: ['syncraft', 'p2p'],
+        },
+        {
+            id: 'open-settings',
+            label: 'Open settings',
+            description: 'Themes, reminders and local storage',
+            group: 'App',
+            icon: 'settings',
+            hint: '⌘ ,',
+        },
+        {
+            id: 'export',
+            label: 'Export vault',
+            description: 'Write JSON documents to disk',
+            group: 'Data',
+            icon: 'upload',
+        },
+    ];
+
+    const people = Array.from({ length: 500 }, (_, index) => ({
+        id: index + 1,
+        name: `Routine item ${String(index + 1).padStart(3, '0')}`,
+        role: index % 3 === 0 ? 'active' : index % 3 === 1 ? 'paused' : 'draft',
+    }));
+
+    const codeLanguageOptions: SegmentOption[] = [
+        { value: 'svelte', label: 'Svelte' },
+        { value: 'ts', label: 'TypeScript' },
+        { value: 'json', label: 'JSON' },
+    ];
+
+    const codeSamples: Record<string, string> = {
+        svelte: `<script lang="ts">
+    import { Button, ToastHost, toast } from 'tool-roll';
+<\/script>
+
+<div class="demo">
+    <Button variant="primary" onclick={() => toast('Saved', 'success')}>
+        Save changes
+    </Button>
+    <ToastHost />
+</div>`,
+        ts: `import { toast } from 'tool-roll';
+
+export interface Routine {
+    id: string;
+    cadence: string;
+    nextDue: string | null;
+}
+
+export function completeRoutine(routine: Routine): boolean {
+    if (!routine.nextDue) return false;
+    toast(\`Completed \${routine.id}\`, 'success');
+    return true;
+}`,
+        json: `{
+  "id": "check-heating-filters",
+  "cadence": "P3M",
+  "nextDue": "2027-01-12",
+  "reminders": [0, 1440],
+  "active": true
+}`,
+    };
+
+    let theme: ThemeMode = $state('dark');
+    let activeSection = $state<string | null>(typeof window === 'undefined' ? null : sectionFromHash());
+    let inspectorPinned = $state(true);
+    let wrapLines = $state(false);
+    let filterOnly = $state(false);
+    let demoPage = $state(2);
+    let working = $state(false);
+    let dialogOpen = $state(false);
+    let confirmOpen = $state(false);
+    let paletteOpen = $state(false);
+    let activeChip = $state('all');
+    let activeSegment = $state('list');
+    let activeTab = $state('overview');
+    let search = $state('');
+    let name = $state('Turnus');
+    let email = $state('not-an-email');
+    let notes = $state('Recurring routines, maintenance windows and household deadlines.');
+    let role = $state('maintainer');
+    let cadence = $state('weekly');
+    let includeHistory = $state(true);
+    let includeWeekends = $state(false);
+    let autoSync = $state(true);
+    let dialogTask = $state('Check heating filters');
+    let dialogCadence = $state('weekly');
+    let progressValue = $state(64);
+    let selectedFilter = $state('all');
+    let codeLanguage = $state('svelte');
+    let drawerOpen = $state(false);
+    let radioValue = $state('weekly');
+    let rangeValue = $state(72);
+    let comboboxValue = $state('weekly');
+    let multiValues = $state<string[]>(['reminders', 'sync']);
+    let calendarDate = $state('2026-12-24');
+    let datePickerValue = $state('2026-12-31');
+    let navActive = $state('overview');
+    let appNavActive = $state('routines');
+    let selectedListRow = $state('heating');
+    let sectionListActive = $state('heating');
+    const codeSample = $derived(codeSamples[codeLanguage] ?? '');
+    const activeSectionLabel = $derived(
+        activeSection === null
+            ? 'Overview'
+            : (sections.find(section => section.id === activeSection)?.label ?? 'Overview')
+    );
+
+    function sectionFromHash(): string | null {
+        const hash = window.location.hash.replace(/^#/, '');
+        if (!hash || hash === 'overview') return null;
+        return sections.some(section => section.id === hash) ? hash : null;
+    }
+
+    function syncFromHash(): void {
+        activeSection = sectionFromHash();
+        void tick().then(scrollMainTop);
+    }
+
+    function scrollMainTop(): void {
+        const main = document.querySelector<HTMLElement>('.tr-app-layout__main');
+        if (main) main.scrollTop = 0;
+        window.scrollTo(0, 0);
+    }
+
+    function selectSection(sectionId: string | null, event: MouseEvent): void {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        const hash = sectionId ?? 'overview';
+        if (window.location.hash !== `#${hash}`) {
+            window.history.pushState(null, '', `#${hash}`);
+        }
+        scrollMainTop();
+        activeSection = sectionId;
+        void tick().then(scrollMainTop);
+    }
+
+    onMount(() => {
+        if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+        window.addEventListener('hashchange', syncFromHash);
+        window.addEventListener('popstate', syncFromHash);
+        const settle = (): void => {
+            void tick().then(scrollMainTop);
+        };
+        window.addEventListener('load', settle, { once: true });
+        void document.fonts?.ready.then(settle);
+        return () => {
+            window.removeEventListener('hashchange', syncFromHash);
+            window.removeEventListener('popstate', syncFromHash);
+            window.removeEventListener('load', settle);
+        };
+    });
+
+    $effect(() => {
+        activeSection;
+        void tick().then(scrollMainTop);
+    });
+
+    $effect(() => {
+        applyTheme(theme);
+    });
+
+    function runAction(): void {
+        working = true;
+        setTimeout(() => {
+            working = false;
+            toast('Sync completed on all devices', 'success');
+        }, 1100);
+    }
+
+    function notify(tone: ToastTone, message: string): void {
+        toast(message, tone);
+    }
+
+    function handleWindowKeydown(event: KeyboardEvent): void {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+            event.preventDefault();
+            paletteOpen = true;
+        }
+    }
+
+    function handleCommand(item: CommandItem): void {
+        toast(`Command selected: ${item.label}`, 'info');
+    }
+
+    function confirmAction(): void {
+        confirmOpen = false;
+        notify('success', 'Occurrence skipped and logged');
+    }
+
+    function handleMenuSelect(item: MenuItem): void {
+        toast(`Action: ${item.label}`, item.tone === 'danger' ? 'danger' : 'info');
+    }
+</script>
+
+<svelte:window onkeydown={handleWindowKeydown} />
+
+<AppLayout padding="none" sidebarLabel="Component catalog">
+    {#snippet sidebar()}
+        <div class="demo-sidebar">
+            <div class="demo-brand">
+                <span class="demo-brand__mark">
+                    <svg viewBox="0 0 64 64" width="22" height="22" aria-hidden="true">
+                        <path
+                            d="M31 14 18 50M33 14l12 36"
+                            fill="none"
+                            stroke="var(--tr-ink)"
+                            stroke-width="4.5"
+                            stroke-linecap="round"
+                        />
+                        <path
+                            d="M26 40c4 3 8 3 12 0"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="3.5"
+                            stroke-linecap="round"
+                        />
+                        <circle cx="32" cy="12" r="4.5" fill="currentColor"/>
+                    </svg>
+                </span>
+                <span>
+                    <span class="demo-brand__name">Tool Roll</span>
+                    <span class="demo-brand__sub">Svelte component library</span>
+                </span>
+            </div>
+            <p class="demo-side-note">
+                Dense, accessible primitives derived from the working interfaces of Thought Keeper, Tachograph,
+                Crowsnest, Roughcast and the studio design system.
+            </p>
+            <div class="demo-nav-label">Catalog</div>
+            <nav class="demo-nav" aria-label="Component catalog">
+                <a
+                    class={`demo-nav__item ${activeSection === null ? 'is-active' : ''}`}
+                    href="#overview"
+                    aria-current={activeSection === null ? 'page' : undefined}
+                    onclick={event => selectSection(null, event)}
+                >
+                    Overview
+                </a>
+                {#each sections as section (section.id)}
+                    <a
+                        class={`demo-nav__item ${activeSection === section.id ? 'is-active' : ''}`}
+                        href={`#${section.id}`}
+                        aria-current={activeSection === section.id ? 'page' : undefined}
+                        onclick={event => selectSection(section.id, event)}
+                    >
+                        {section.label}
+                    </a>
+                {/each}
+            </nav>
+            <div class="demo-sidebar__foot">
+                Foundational layer · v0.1.0<br />
+                Svelte 5 runes · CSS custom properties
+            </div>
+        </div>
+    {/snippet}
+    {#snippet topbar()}
+        <span class="demo-topbar__title">{activeSectionLabel}</span>
+        <div class="demo-topbar__actions">
+            <div class="demo-theme-switch" role="group" aria-label="Color theme">
+                <Tooltip text="Light theme">
+                    <IconButton
+                        icon="sun"
+                        label="Light theme"
+                        size="sm"
+                        active={theme === 'light'}
+                        onclick={() => (theme = 'light')}
+                    />
+                </Tooltip>
+                <Tooltip text="Dark theme">
+                    <IconButton
+                        icon="moon"
+                        label="Dark theme"
+                        size="sm"
+                        active={theme === 'dark'}
+                        onclick={() => (theme = 'dark')}
+                    />
+                </Tooltip>
+                <Tooltip text="Follow system">
+                    <IconButton
+                        icon="monitor"
+                        label="System theme"
+                        size="sm"
+                        active={theme === 'auto'}
+                        onclick={() => (theme = 'auto')}
+                    />
+                </Tooltip>
+            </div>
+            <Button variant="secondary" onclick={() => (paletteOpen = true)}>
+                {#snippet icon()}<Icon name="command" size={14} />{/snippet}
+                Command palette
+            </Button>
+        </div>
+    {/snippet}
+    <div class="demo-main">
+        <div class="demo-content">
+            <header class="demo-hero">
+                <div>
+                    <div class="demo-hero__eyebrow">Foundations · Component catalog</div>
+                    <h1>Parts for serious tools.</h1>
+                    <p class="demo-hero__lead">
+                        Every component in <span class="tr-mono">tool-roll</span>, live and interactive. Use the
+                        theme switch to inspect both modes, open the command palette with <Shortcut keys="⌘ K" />,
+                        and trigger dialogs, toasts and form states below.
+                    </p>
+                </div>
+            </header>
+
+            {#if activeSection === null}
+                <section id="overview" class="demo-overview" aria-labelledby="catalog-overview-title">
+                    <div class="demo-section__head">
+                        <h2 id="catalog-overview-title">Component groups</h2>
+                        <span>{sections.length} groups · select a group to browse</span>
+                    </div>
+                    <div class="demo-overview-grid">
+                        {#each sections as section (section.id)}
+                            <a
+                                class="demo-group-card"
+                                href={`#${section.id}`}
+                                onclick={event => selectSection(section.id, event)}
+                            >
+                                <span class="demo-group-card__label">{section.label}</span>
+                                <span class="demo-group-card__summary">{section.summary}</span>
+                                <span class="demo-group-card__items">{section.components.join(' · ')}</span>
+                            </a>
+                        {/each}
+                    </div>
+                </section>
+            {/if}
+
+            <section id="tokens" class="demo-section" hidden={activeSection !== 'tokens'}>
+                <div class="demo-section__head">
+                    <h2>Design tokens</h2>
+                    <span>CSS custom properties · light & dark</span>
+                </div>
+                <div class="demo-grid">
+                    <DemoCard title="Palette" description="Warm paper in light mode, deep graphite in dark mode.">
+                        <div class="demo-swatch-grid">
+                            {#each swatches as swatch (swatch.token)}
+                                <div class="demo-swatch">
+                                    <div
+                                        class="demo-swatch__chip"
+                                        style:background={`var(${swatch.token})`}
+                                    ></div>
+                                    <div class="demo-swatch__name">{swatch.name}</div>
+                                    <div class="demo-swatch__values">
+                                        <div class="demo-swatch__value">
+                                            <span class="demo-swatch__mode">Light</span>
+                                            <span>{swatch.light}</span>
+                                        </div>
+                                        <div class="demo-swatch__value">
+                                            <span class="demo-swatch__mode">Dark</span>
+                                            <span>{swatch.dark}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            {/each}
+                        </div>
+                    </DemoCard>
+                    <div class="demo-stack">
+                        <DemoCard title="Typography & shape" description="Font stacks, radii and compact control scale.">
+                            <div class="demo-type-samples">
+                                <p>
+                                    <strong>Inter · 14px / 520</strong><br />
+                                    Interface text, labels, navigation and dense controls.
+                                </p>
+                                <p>
+                                    <code>Fira Code · 12px</code><br />
+                                    Paths, document ids, log lines and measurements.
+                                </p>
+                                <p class="tr-mono">--tr-radius-sm: 6px · --tr-radius: 9px · --tr-radius-lg: 12px · --tr-radius-xl: 16px</p>
+                                <p class="tr-muted">Signal orange stays functional: focus rings, links, active states.</p>
+                            </div>
+                        </DemoCard>
+                        <DemoCard title="Icons" description="Inline 24px stroke icon set exported as typed paths.">
+                            <div class="demo-icon-grid">
+                                {#each iconNames as name (name)}
+                                    <span class="demo-icon-cell">
+                                        <Icon name={name} size={17} />
+                                        {name}
+                                    </span>
+                                {/each}
+                            </div>
+                        </DemoCard>
+                    </div>
+                </div>
+            </section>
+
+            <section id="actions" class="demo-section" hidden={activeSection !== 'actions'}>
+                <div class="demo-section__head">
+                    <h2>Buttons & indicators</h2>
+                    <span>Actions · states · status lamps</span>
+                </div>
+                <div class="demo-grid">
+                    <DemoCard title="Buttons" description="Primary, secondary, ghost and danger variants in three sizes.">
+                        <div class="demo-stack">
+                            <div class="demo-row">
+                                <Button variant="primary">Create routine</Button>
+                                <Button variant="secondary">Sync now</Button>
+                                <Button variant="ghost">Dismiss</Button>
+                                <Button variant="danger">Remove</Button>
+                            </div>
+                            <div class="demo-row">
+                                <Button variant="secondary" size="sm">Small</Button>
+                                <Button variant="secondary">Medium</Button>
+                                <Button variant="secondary" size="lg">Large</Button>
+                                <Button variant="primary" loading={working} onclick={runAction}>
+                                    {working ? 'Syncing…' : 'Run sync'}
+                                </Button>
+                            </div>
+                            <div class="demo-row">
+                                <Button variant="secondary" disabled>Disabled</Button>
+                                <Button variant="primary">
+                                    {#snippet icon()}<Icon name="plus" size={14} />{/snippet}
+                                    With icon snippet
+                                </Button>
+                            </div>
+                            <p class="demo-note">
+                                Loading state disables the button, announces <span class="tr-mono">aria-busy</span> and
+                                keeps the label width stable.
+                            </p>
+                        </div>
+                    </DemoCard>
+                    <DemoCard title="Icon buttons, lamps & badges" description="Compact controls and state markers.">
+                        <div class="demo-stack">
+                            <div class="demo-row">
+                                <Tooltip text="Search components">
+                                    <IconButton icon="search" label="Search components" variant="bordered" />
+                                </Tooltip>
+                                <Tooltip text="Copy link">
+                                    <IconButton icon="copy" label="Copy link" variant="bordered" />
+                                </Tooltip>
+                                <Tooltip text="Settings">
+                                    <IconButton icon="settings" label="Settings" active />
+                                </Tooltip>
+                                <IconButton icon="trash" label="Delete" variant="danger" />
+                                <IconButton icon="more" label="More" size="sm" />
+                            </div>
+                            <div class="demo-row">
+                                <span class="demo-lamp-item"><Lamp state="ok" label="Up to date" />Up to date</span>
+                                <span class="demo-lamp-item"><Lamp state="active" label="Watching" />Watching</span>
+                                <span class="demo-lamp-item"><Lamp state="info" label="Syncing" />Syncing</span>
+                                <span class="demo-lamp-item"><Lamp state="warning" label="Attention" />Attention</span>
+                                <span class="demo-lamp-item"><Lamp state="error" label="Failed" />Failed</span>
+                                <span class="demo-lamp-item"><Lamp state="idle" label="Idle" />Idle</span>
+                                <Spinner size={16} label="Loading preview" />
+                                <Shortcut keys="⌘ K" />
+                            </div>
+                            <div class="demo-row">
+                                <Badge>Draft</Badge>
+                                <Badge tone="accent">Active</Badge>
+                                <Badge tone="success">Synced</Badge>
+                                <Badge tone="warning">Scheduled</Badge>
+                                <Badge tone="danger">Conflict</Badge>
+                                <Badge tone="info" mono>v0.1.0</Badge>
+                            </div>
+                            <div class="demo-row">
+                                <Chip>Neutral</Chip>
+                                <Chip tone="accent" dot>Accent</Chip>
+                                <Chip tone="success" dot count={3}>Healthy</Chip>
+                                <Chip tone="warning" dot>Pending</Chip>
+                                <Chip tone="danger" dot>Blocked</Chip>
+                                <Chip tone="info" mono>syncraft</Chip>
+                            </div>
+                            <div class="demo-row">
+                                {#each ['all', 'active', 'paused'] as filter (filter)}
+                                    <Chip
+                                        onclick={() => (activeChip = filter)}
+                                        selected={activeChip === filter}
+                                        tone={activeChip === filter ? 'accent' : 'neutral'}
+                                    >
+                                        {filter}
+                                    </Chip>
+                                {/each}
+                            </div>
+                        </div>
+                    </DemoCard>
+                    <DemoCard title="Toggles" description="Pressable icon and text toggles for compact toolbars.">
+                        <div class="demo-stack">
+                            <div class="demo-row">
+                                <Toggle bind:pressed={inspectorPinned} icon="settings" variant="outline">
+                                    Pin inspector
+                                </Toggle>
+                                <Toggle bind:pressed={wrapLines} variant="outline">Wrap lines</Toggle>
+                                <Toggle bind:pressed={filterOnly} icon="filter" ariaLabel="Filter only" />
+                            </div>
+                            <p class="demo-note">
+                                Toggle exposes <span class="tr-mono">aria-pressed</span> and keeps a stable
+                                toolbar footprint with or without an icon.
+                            </p>
+                        </div>
+                    </DemoCard>
+                </div>
+            </section>
+
+            <section id="forms" class="demo-section" hidden={activeSection !== 'forms'}>
+                <div class="demo-section__head">
+                    <h2>Forms & selections</h2>
+                    <span>Fields · selection · toggles</span>
+                </div>
+                <div class="demo-grid">
+                    <DemoCard title="Text inputs" description="Controlled with bind:value; native focus styles and error wiring.">
+                        <div class="demo-form-grid">
+                            <FormField label="Project name" forId="demo-name" hint="Shown in the window title.">
+                                <Input id="demo-name" bind:value={name} placeholder="e.g. Turnus" />
+                            </FormField>
+                            <FormField
+                                label="Notification email"
+                                forId="demo-email"
+                                error="Enter a valid address to receive digests."
+                            >
+                                <Input id="demo-email" type="email" bind:value={email} invalid />
+                            </FormField>
+                            <FormField label="Role" forId="demo-role" hint="Styled dropdown, not a native select.">
+                                <Select id="demo-role" bind:value={role} options={roleOptions} />
+                            </FormField>
+                            <FormField label="Cadence" forId="demo-cadence" hint="Rules are stored with a local timezone.">
+                                <Input id="demo-cadence" value="Every 6 weeks" mono readonly />
+                            </FormField>
+                        </div>
+                        <div style="margin-top: 13px" class="demo-stack">
+                            <FormField label="Notes" forId="demo-notes" hint="Markdown is kept as plain text in Syncraft documents.">
+                                <Textarea id="demo-notes" bind:value={notes} rows={4} />
+                            </FormField>
+                            <FormField label="Search components" forId="demo-search">
+                                <SearchInput id="demo-search" bind:value={search} placeholder="Filter catalog…" />
+                            </FormField>
+                        </div>
+                    </DemoCard>
+                    <DemoCard title="Selection & toggles" description="Styled dropdowns, segmented controls, checkboxes and switches.">
+                        <div class="demo-stack">
+                            <FormField label="Recurrence" forId="demo-cadence-menu" hint="Filterable menu with keyboard navigation.">
+                                <SelectMenu
+                                    id="demo-cadence-menu"
+                                    ariaLabel="Recurrence"
+                                    bind:value={cadence}
+                                    options={cadenceOptions}
+                                    filterable
+                                    filterPlaceholder="Filter intervals…"
+                                />
+                            </FormField>
+                            <div class="demo-row demo-row--space">
+                                <span class="demo-muted">Selected: <span class="tr-mono">{cadence}</span></span>
+                                <Badge tone="accent">local</Badge>
+                            </div>
+                            <div>
+                                <p class="demo-kicker">Segmented control</p>
+                                <Segmented bind:value={activeSegment} options={viewOptions} ariaLabel="View mode" />
+                                <span class="demo-value-link"><Icon name="arrow-right" size={13} /><span class="tr-mono">{activeSegment}</span></span>
+                            </div>
+                            <div class="demo-check-grid">
+                                <Checkbox bind:checked={includeHistory}>Include completion history</Checkbox>
+                                <Checkbox checked={true} disabled>Locked by policy</Checkbox>
+                            </div>
+                            <div class="demo-check-grid">
+                                <Switch bind:checked={includeWeekends} label="Include weekends" description="Count Saturday and Sunday." />
+                                <Switch bind:checked={autoSync} label="Sync after changes" description="Queue Syncraft transport." />
+                            </div>
+                            <Alert tone="info">
+                                Checkbox renders a native input; Switch exposes <span class="tr-mono">role="switch"</span>
+                                and <span class="tr-mono">aria-checked</span>.
+                            </Alert>
+                        </div>
+                    </DemoCard>
+                </div>
+                <div class="demo-grid" style="margin-top: 14px">
+                    <DemoCard title="Grouped choices" description="Fieldset, radio group and styled range slider.">
+                        <div class="demo-stack">
+                            <Fieldset legend="Recurrence family" description="Choose how occurrences are generated.">
+                                <RadioGroup name="cadence-radio" bind:value={radioValue} options={radioOptions} legend="Cadence" />
+                            </Fieldset>
+                            <RangeSlider id="demo-range" bind:value={rangeValue} label="Reminder lead time (minutes)" max={240} step={5} />
+                        </div>
+                    </DemoCard>
+                    <DemoCard title="Advanced inputs" description="Combobox, multi-select, date picker and standalone calendar.">
+                        <div class="demo-stack">
+                            <FormField label="Combobox" forId="demo-combobox" hint="Type to filter or enter a custom cadence.">
+                                <Combobox id="demo-combobox" bind:value={comboboxValue} options={cadenceOptions} allowCustom placeholder="Search cadence…" />
+                            </FormField>
+                            <FormField label="Capabilities" forId="demo-multi">
+                                <MultiSelect id="demo-multi" bind:value={multiValues} options={multiOptions} placeholder="Choose capabilities…" />
+                            </FormField>
+                            <div class="demo-form-grid">
+                                <FormField label="Date picker" forId="demo-datepicker" hint="Anchored popover calendar.">
+                                    <DatePicker id="demo-datepicker" bind:value={datePickerValue} />
+                                </FormField>
+                                <div>
+                                    <p class="demo-kicker">Selected: <span class="tr-mono">{datePickerValue || 'none'}</span></p>
+                                    <p class="demo-note">
+                                        Combobox: <span class="tr-mono">{comboboxValue}</span><br />
+                                        Range: <span class="tr-mono">{rangeValue}</span> · Radio: <span class="tr-mono">{radioValue}</span>
+                                    </p>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="demo-kicker">Calendar · <span class="tr-mono">{calendarDate}</span></p>
+                                <Calendar bind:value={calendarDate} />
+                            </div>
+                        </div>
+                    </DemoCard>
+                </div>
+            </section>
+
+            <section id="layouts" class="demo-section" hidden={activeSection !== 'layouts'}>
+                <div class="demo-section__head">
+                    <h2>Layouts</h2>
+                    <span>App shell variants · headers · breadcrumbs · navigation · dividers</span>
+                </div>
+                <div class="demo-stack">
+                    <DemoCard
+                        title="App layout"
+                        description="Application shell with optional sidebar and custom header around a rounded inset main surface."
+                    >
+                        <AppLayout class="demo-app-layout" height="480px" sidebarLabel="Turnus workspace">
+                            {#snippet sidebar()}
+                                <div class="demo-app-sidebar">
+                                    <div class="demo-brand">
+                                        <span class="demo-brand__mark"><Icon name="tool" size={18} /></span>
+                                        <span>
+                                            <span class="demo-brand__name">Turnus</span>
+                                            <span class="demo-brand__sub">Workspace</span>
+                                        </span>
+                                    </div>
+                                    <SidebarNav
+                                        title="Routines"
+                                        items={navItems}
+                                        active={appNavActive}
+                                        onselect={item => (appNavActive = item.id)}
+                                    />
+                                    <div class="demo-app-sidebar__foot">
+                                        <span>Local-first vault</span>
+                                        <Badge tone="success">Synced</Badge>
+                                    </div>
+                                </div>
+                            {/snippet}
+                            {#snippet topbar()}
+                                <span class="demo-app-topbar__title">Check heating filters</span>
+                                <Badge tone="success">Active</Badge>
+                                <span class="demo-app-topbar__spacer"></span>
+                                <Tooltip text="Search">
+                                    <IconButton icon="search" label="Search" />
+                                </Tooltip>
+                                <Avatar name="Ada Lovelace" size="sm" />
+                            {/snippet}
+                            <PageHeader
+                                eyebrow="Turnus · Routine"
+                                title="Check heating filters"
+                                description="Recurring household maintenance with local reminders and Syncraft-backed history."
+                            >
+                                {#snippet actions()}
+                                    <Button variant="secondary" size="sm">Edit</Button>
+                                    <Button variant="primary" size="sm">Complete now</Button>
+                                {/snippet}
+                            </PageHeader>
+                            <div class="demo-app-stats">
+                                <Stat label="Next due" value="2d 4h" hint="2027-01-12" />
+                                <Stat label="Cadence" value="P3M" hint="Every three months" />
+                                <Stat label="Documents" value="1,284" hint="Syncraft namespace" mono />
+                            </div>
+                            <div class="demo-app-list">
+                                <DemoCard title="Upcoming occurrences" padding="none">
+                                    <ListRow
+                                        title="Check heating filters"
+                                        meta="2027-01-12 · scheduled"
+                                        dense
+                                    >
+                                        {#snippet leading()}<Icon name="calendar" size={15} />{/snippet}
+                                        {#snippet trailing()}<Badge tone="success">Ready</Badge>{/snippet}
+                                    </ListRow>
+                                    <ListRow
+                                        title="Replace water filters"
+                                        meta="2027-02-03 · scheduled"
+                                        dense
+                                    >
+                                        {#snippet leading()}<Icon name="calendar" size={15} />{/snippet}
+                                        {#snippet trailing()}<Badge>Queued</Badge>{/snippet}
+                                    </ListRow>
+                                </DemoCard>
+                            </div>
+                        </AppLayout>
+                    </DemoCard>
+                    <div class="demo-grid">
+                        <DemoCard
+                            title="Sidebar + content"
+                            description="Top bar omitted; the sidebar sits directly beside the rounded workspace."
+                        >
+                            <AppLayout
+                                class="demo-app-variant"
+                                height="300px"
+                                padding="sm"
+                                sidebarWidth="176px"
+                                sidebarLabel="Compact sidebar"
+                            >
+                                {#snippet sidebar()}
+                                    <div class="demo-app-sidebar">
+                                        <div class="demo-brand">
+                                            <span class="demo-brand__mark"><Icon name="tool" size={18} /></span>
+                                            <span>
+                                                <span class="demo-brand__name">Turnus</span>
+                                                <span class="demo-brand__sub">Workspace</span>
+                                            </span>
+                                        </div>
+                                        <SidebarNav
+                                            title="Workspace"
+                                            items={navItems}
+                                            active={appNavActive}
+                                            onselect={item => (appNavActive = item.id)}
+                                        />
+                                    </div>
+                                {/snippet}
+                                <div class="demo-app-variant__content">
+                                    <p class="demo-kicker">Sidebar only</p>
+                                    <h3 class="demo-app-variant__title">Routines</h3>
+                                    <p class="demo-note">
+                                        No top bar. The main surface keeps its rounded frame and scrolls on its own.
+                                    </p>
+                                    <div class="demo-row">
+                                        <Button variant="primary" size="sm">New routine</Button>
+                                        <Button variant="secondary" size="sm">Sync now</Button>
+                                    </div>
+                                </div>
+                            </AppLayout>
+                        </DemoCard>
+                        <DemoCard
+                            title="Top bar + content"
+                            description="Sidebar omitted; the outer shell collapses to one column."
+                        >
+                            <AppLayout class="demo-app-variant" height="300px" padding="sm">
+                                {#snippet topbar()}
+                                    <span class="demo-app-topbar__title">Workspace</span>
+                                    <Badge tone="accent">Local</Badge>
+                                    <span class="demo-app-topbar__spacer"></span>
+                                    <Avatar name="Ada Lovelace" size="sm" />
+                                {/snippet}
+                                <div class="demo-app-variant__content">
+                                    <p class="demo-kicker">Top bar only</p>
+                                    <h3 class="demo-app-variant__title">No sidebar</h3>
+                                    <p class="demo-note">
+                                        The top bar stays on the outer shell above the rounded main panel.
+                                    </p>
+                                    <div class="demo-row">
+                                        <Badge tone="success">Synced</Badge>
+                                        <span class="demo-muted" style="font-size: 12px">1,284 documents</span>
+                                    </div>
+                                </div>
+                            </AppLayout>
+                        </DemoCard>
+                    </div>
+                    <DemoCard
+                        title="Content only"
+                        description="Sidebar and top bar omitted; only the rounded main surface remains."
+                    >
+                        <AppLayout class="demo-app-variant" height="220px" padding="sm">
+                            <div class="demo-app-variant__content">
+                                <p class="demo-kicker">Content only</p>
+                                <h3 class="demo-app-variant__title">Focused workspace</h3>
+                                <p class="demo-note">
+                                    Both shell slots are optional, so the layout can frame a single task or embed a
+                                    focused pane.
+                                </p>
+                                <div class="demo-row">
+                                    <Button variant="secondary" size="sm">Open settings</Button>
+                                </div>
+                            </div>
+                        </AppLayout>
+                    </DemoCard>
+                    <DemoCard title="Page header" description="Eyebrow, title, description, metadata and actions.">
+                        <PageHeader
+                            eyebrow="Turnus · Routine"
+                            title="Check heating filters"
+                            description="Recurring household maintenance with local reminders and Syncraft-backed history."
+                        >
+                            {#snippet meta()}
+                                <Badge tone="success">Active</Badge>
+                                <Badge tone="info" mono>P3M</Badge>
+                                <span class="demo-muted" style="font-size: 12px">Next due 2027-01-12</span>
+                            {/snippet}
+                            {#snippet actions()}
+                                <Button variant="secondary">Edit</Button>
+                                <Button variant="primary">Complete now</Button>
+                            {/snippet}
+                        </PageHeader>
+                    </DemoCard>
+                    <div class="demo-grid">
+                        <DemoCard title="Breadcrumb & toolbar" description="Navigation trail and grouped actions.">
+                            <div class="demo-stack">
+                                <Breadcrumb items={breadcrumbItems} />
+                                <Toolbar ariaLabel="Routine actions">
+                                    <Button variant="primary" size="sm">New routine</Button>
+                                    <Button variant="secondary" size="sm">Sync now</Button>
+                                    <Chip tone="accent" dot>Local only</Chip>
+                                </Toolbar>
+                            </div>
+                        </DemoCard>
+                        <DemoCard title="Sidebar navigation" description="Active item, icons and counts.">
+                            <SidebarNav
+                                title="Turnus"
+                                items={navItems}
+                                active={navActive}
+                                onselect={item => {
+                                    navActive = item.id;
+                                    toast(`Navigated: ${item.label}`, 'info');
+                                }}
+                            />
+                        </DemoCard>
+                    </div>
+                    <div class="demo-grid">
+                        <DemoCard title="Avatar" description="Initials fallback and image avatar sizes.">
+                            <div class="demo-row">
+                                <Avatar name="Ada Lovelace" size="sm" />
+                                <Avatar name="Grace Hopper" />
+                                <Avatar name="Alan Turing" size="lg" />
+                                <Avatar name="Katherine Johnson" size="xl" />
+                            </div>
+                        </DemoCard>
+                        <DemoCard title="Separators" description="Horizontal, labeled and vertical structural dividers.">
+                            <div class="demo-stack">
+                                <Separator />
+                                <Separator label="Or" />
+                                <div class="demo-row" style="height: 22px">
+                                    <span class="demo-muted">Local</span>
+                                    <Separator orientation="vertical" />
+                                    <span class="demo-muted">Synced</span>
+                                    <Separator orientation="vertical" />
+                                    <span class="demo-muted">Pinned</span>
+                                </div>
+                            </div>
+                        </DemoCard>
+                    </div>
+                </div>
+            </section>
+
+            <section id="lists" class="demo-section" hidden={activeSection !== 'lists'}>
+                <div class="demo-section__head">
+                    <h2>Lists, diff & code</h2>
+                    <span>Rows · details · section lists · virtual lists · code · diffs · logs</span>
+                </div>
+                <div class="demo-grid">
+                    <DemoCard title="List rows" description="Interactive rows with leading icon and trailing badge.">
+                        <div class="demo-stack">
+                            <ListRow
+                                title="Check heating filters"
+                                description="Household maintenance"
+                                meta="P3M · next 2027-01-12"
+                                active={selectedListRow === 'heating'}
+                                onclick={() => (selectedListRow = 'heating')}
+                            >
+                                {#snippet leading()}<Icon name="repeat" size={16} />{/snippet}
+                                {#snippet trailing()}<Badge tone="success">Active</Badge>{/snippet}
+                            </ListRow>
+                            <ListRow
+                                title="Review insurance policies"
+                                description="Administrative"
+                                meta="P1Y · next 2027-04-01"
+                                active={selectedListRow === 'insurance'}
+                                onclick={() => (selectedListRow = 'insurance')}
+                            >
+                                {#snippet leading()}<Icon name="calendar" size={16} />{/snippet}
+                                {#snippet trailing()}<Badge tone="warning">Paused</Badge>{/snippet}
+                            </ListRow>
+                        </div>
+                    </DemoCard>
+                    <DemoCard title="Key-value list" description="Definition list for detail panes.">
+                        <KeyValueList items={kvItems} />
+                    </DemoCard>
+                </div>
+                <div style="margin-top: 14px">
+                    <DemoCard
+                        title="Section list"
+                        description="Grouped rows whose headings stay pinned to the top while the list scrolls."
+                    >
+                        <SectionList
+                            sections={sectionListSections}
+                            height={300}
+                            key={item => item.id}
+                            ariaLabel="Routine groups"
+                        >
+                            {#snippet row(item)}
+                                <ListRow
+                                    title={item.title}
+                                    description={item.description}
+                                    meta={item.meta}
+                                    active={sectionListActive === item.id}
+                                    dense
+                                    onclick={() => (sectionListActive = item.id)}
+                                >
+                                    {#snippet leading()}<Icon name={item.icon} size={15} />{/snippet}
+                                </ListRow>
+                            {/snippet}
+                        </SectionList>
+                    </DemoCard>
+                </div>
+                <div class="demo-grid" style="margin-top: 14px">
+                    <DemoCard title="Virtual list" description="Windowed rendering · 500 items · fixed 34px rows">
+                        <VirtualList
+                            items={people}
+                            rowHeight={34}
+                            height={252}
+                            key={item => item.id}
+                            ariaLabel="Windowed routine rows"
+                        >
+                            {#snippet row(item, index)}
+                                <div class="virt-row">
+                                    <span class="virt-row__id">{String(index + 1).padStart(3, '0')}</span>
+                                    <span class="virt-row__name">{item.name}</span>
+                                    <span class="virt-row__role">{item.role}</span>
+                                </div>
+                            {/snippet}
+                        </VirtualList>
+                    </DemoCard>
+                    <div class="demo-stack">
+                        <DemoCard title="Code block" description="Shiki syntax highlighting, copy button and inline confirmation.">
+                            {#snippet actions()}
+                                <Segmented
+                                    bind:value={codeLanguage}
+                                    options={codeLanguageOptions}
+                                    ariaLabel="Code language"
+                                />
+                            {/snippet}
+                            <CodeBlock
+                                title={`sample.${codeLanguage}`}
+                                language={codeLanguage}
+                                code={codeSample}
+                            />
+                        </DemoCard>
+                        <DemoCard title="Filter chips" description="Single-select chip cloud.">
+                            <div class="demo-row">
+                                {#each ['all', 'active', 'paused', 'draft'] as option (option)}
+                                    <Chip
+                                        onclick={() => (selectedFilter = option)}
+                                        selected={selectedFilter === option}
+                                        tone={selectedFilter === option ? 'accent' : 'neutral'}
+                                    >
+                                        {option}
+                                    </Chip>
+                                {/each}
+                            </div>
+                            <p class="demo-note" style="margin-top: 10px">
+                                Active filter: <span class="tr-mono">{selectedFilter}</span>
+                            </p>
+                        </DemoCard>
+                    </div>
+                </div>
+                <div class="demo-grid" style="margin-top: 14px">
+                    <DemoCard title="Diff view" description="Unified diff lines with line numbers and semantic gutters.">
+                        <DiffView lines={diffLines} />
+                    </DemoCard>
+                    <DemoCard title="Log lines" description="Monospace log rows with level, source and time.">
+                        <div class="tr-log">
+                            {#each logLines as line (line.time)}
+                                <LogLine time={line.time} level={line.level} source={line.source} message={line.message} />
+                            {/each}
+                        </div>
+                    </DemoCard>
+                </div>
+            </section>
+
+            <section id="data" class="demo-section" hidden={activeSection !== 'data'}>
+                <div class="demo-section__head">
+                    <h2>Data & indicators</h2>
+                    <span>Stats · progress · tables</span>
+                </div>
+                <div class="demo-stack">
+                    <DemoCard title="Metrics & progress" description="Compact readouts and determinate progress bars.">
+                        <div class="demo-stack">
+                            <div class="demo-stat-grid">
+                                <Stat label="Devices" value="3" hint="Desktop, phone, tablet" />
+                                <Stat label="Documents" value="1,284" hint="Syncraft namespace" mono />
+                                <Stat label="Next due" value="2d 4h" hint="Heating filter check" />
+                            </div>
+                            <ProgressBar label="Storage footprint" value={progressValue} />
+                            <ProgressBar label="Completed this month" value={18} max={24} tone="success" />
+                            <ProgressBar label="Sync queue" value={3} max={10} tone="warning" />
+                            <div class="demo-row">
+                                <Button variant="secondary" size="sm" onclick={() => (progressValue = Math.max(0, progressValue - 12))}>
+                                    Decrease storage
+                                </Button>
+                                <Button variant="secondary" size="sm" onclick={() => (progressValue = Math.min(100, progressValue + 12))}>
+                                    Increase storage
+                                </Button>
+                            </div>
+                        </div>
+                    </DemoCard>
+                    <DemoCard title="Table" description="Dense, keyboard-friendly table wrapper with horizontal overflow." padding="none">
+                        <div style="padding: 14px">
+                            <Table {columns} {rows} caption="Upcoming recurring routines" />
+                        </div>
+                    </DemoCard>
+                </div>
+            </section>
+
+            <section id="navigation" class="demo-section" hidden={activeSection !== 'navigation'}>
+                <div class="demo-section__head">
+                    <h2>Navigation & disclosure</h2>
+                    <span>Tabs · accordion · pagination · history</span>
+                </div>
+                <div class="demo-grid">
+                    <DemoCard title="Tabs" description="Underline tabs with optional counts.">
+                        <Tabs items={tabItems} bind:value={activeTab} ariaLabel="Routine sections" />
+                        <div class="demo-tabs-panel">
+                            {#if activeTab === 'overview'}
+                                <h3>Overview</h3>
+                                <p>Series rules, next due date and owner of the routine.</p>
+                            {:else if activeTab === 'occurrences'}
+                                <h3>Occurrences</h3>
+                                <p>Materialized occurrences generated deterministically from the series rule.</p>
+                            {:else}
+                                <h3>History</h3>
+                                <p>Immutable completion events and rule edits, ordered by device time.</p>
+                            {/if}
+                        </div>
+                    </DemoCard>
+                    <DemoCard title="Timeline" description="Vertical event history with semantic markers.">
+                        <Timeline items={timelineItems} />
+                    </DemoCard>
+                </div>
+                <div class="demo-grid" style="margin-top: 14px">
+                    <DemoCard title="Accordion" description="Disclosure panels for dense settings and details.">
+                        <Accordion items={accordionItems} defaultOpen={['local']} />
+                    </DemoCard>
+                    <DemoCard title="Pagination" description="Page controls with ellipses for large collections.">
+                        <div class="demo-stack">
+                            <Pagination bind:page={demoPage} pageCount={12} ariaLabel="Routine pages" />
+                            <p class="demo-note">
+                                Page <span class="tr-mono">{demoPage}</span> of 12
+                            </p>
+                        </div>
+                    </DemoCard>
+                </div>
+            </section>
+
+            <section id="feedback" class="demo-section" hidden={activeSection !== 'feedback'}>
+                <div class="demo-section__head">
+                    <h2>Alerts & feedback</h2>
+                    <span>Inline messages · toasts · empty states</span>
+                </div>
+                <div class="demo-grid">
+                    <DemoCard title="Alerts" description="Inline status messages with optional title and semantic chrome.">
+                        <div class="demo-stack">
+                            <Alert tone="info" title="Local-only workspace">
+                                No account, no telemetry. Syncraft transports documents only when configured.
+                            </Alert>
+                            <Alert tone="success">All three devices are up to date.</Alert>
+                            <Alert tone="warning" title="Clock skew detected">
+                                Android is 42 seconds ahead of desktop; occurrences are still keyed by local date.
+                            </Alert>
+                            <Alert tone="danger" title="Document conflict">
+                                Two devices edited the same series definition; the later device timestamp wins.
+                            </Alert>
+                        </div>
+                    </DemoCard>
+                    <div class="demo-stack">
+                        <DemoCard title="Toasts" description="Global queue with auto-dismiss and click-to-dismiss.">
+                            <div class="demo-row">
+                                <Button variant="secondary" onclick={() => notify('info', 'Pulled 4 documents')}>Info</Button>
+                                <Button variant="secondary" onclick={() => notify('success', 'Saved locally')}>Success</Button>
+                                <Button variant="secondary" onclick={() => notify('warning', 'Reminder paused')}>Warning</Button>
+                                <Button variant="danger" onclick={() => notify('danger', 'Transport unreachable')}>Danger</Button>
+                            </div>
+                        </DemoCard>
+                        <DemoCard title="Empty state" description="Calm placeholder with one clear action.">
+                            <EmptyState
+                                icon="repeat"
+                                title="No recurring tasks yet"
+                                text="Create a routine for chores, maintenance or bills and Turnus will schedule reminders locally."
+                            >
+                                <Button variant="primary" size="sm">Create first routine</Button>
+                            </EmptyState>
+                        </DemoCard>
+                    </div>
+                </div>
+                <div class="demo-grid" style="margin-top: 14px">
+                    <DemoCard title="Skeletons" description="Shimmering placeholders for quiet loading states.">
+                        <div class="demo-stack">
+                            <div class="demo-row">
+                                <Skeleton circle height="28px" />
+                                <Skeleton width="120px" height="10px" />
+                                <Skeleton width="64px" height="10px" />
+                            </div>
+                            <Skeleton width="100%" height="8px" />
+                            <Skeleton width="72%" height="8px" />
+                        </div>
+                    </DemoCard>
+                    <DemoCard title="Loading block" description="Composed avatar plus text lines.">
+                        <LoadingBlock rows={3} />
+                    </DemoCard>
+                </div>
+            </section>
+
+            <section id="overlays" class="demo-section" hidden={activeSection !== 'overlays'}>
+                <div class="demo-section__head">
+                    <h2>Dialogs & palette</h2>
+                    <span>Focus traps · Escape · keyboard navigation</span>
+                </div>
+                <DemoCard title="Overlay primitives" description="All overlays close on Escape and restore focus to the trigger.">
+                    <div class="demo-grid">
+                        <div class="demo-stack">
+                            <p class="demo-kicker">Dialog</p>
+                            <p class="demo-note">
+                                Composable title, description, body and footer snippets with a width limit and focus
+                                trap.
+                            </p>
+                            <div>
+                                <Button variant="secondary" onclick={() => (dialogOpen = true)}>Open dialog</Button>
+                            </div>
+                        </div>
+                        <div class="demo-stack">
+                            <p class="demo-kicker">Confirm dialog</p>
+                            <p class="demo-note">
+                                Destructive confirmation built from Dialog and Button with loading support.
+                            </p>
+                            <div class="demo-row">
+                                <Button variant="danger" onclick={() => (confirmOpen = true)}>Skip occurrence</Button>
+                                <Button variant="secondary" onclick={() => (paletteOpen = true)}>
+                                    Open command palette
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </DemoCard>
+                <div class="demo-grid" style="margin-top: 14px">
+                    <DemoCard title="Action menu" description="Anchored popover menu with keyboard navigation and danger item.">
+                        <div class="demo-row demo-row--space">
+                            <span class="demo-muted">Routine actions</span>
+                            <ActionMenu
+                                items={menuItems}
+                                label="Routine actions"
+                                variant="bordered"
+                                align="end"
+                                onselect={handleMenuSelect}
+                            />
+                        </div>
+                    </DemoCard>
+                    <DemoCard title="Drawer" description="Side panel with focus trap, Escape handling and footer.">
+                        <div class="demo-row demo-row--space">
+                            <span class="demo-muted">Slides in from the right over the page.</span>
+                            <Button variant="secondary" onclick={() => (drawerOpen = true)}>Open drawer</Button>
+                        </div>
+                    </DemoCard>
+                </div>
+            </section>
+
+            <footer class="demo-footer">
+                <span>Tool Roll · UI foundations for dense tool UIs</span>
+                <span>Svelte 5 · TypeScript · Shiki highlighting</span>
+            </footer>
+        </div>
+    </div>
+</AppLayout>
+
+<Dialog
+    open={dialogOpen}
+    title="New routine"
+    description="Draft a recurring task in Turnus and schedule reminders locally."
+    onClose={() => (dialogOpen = false)}
+>
+    {#snippet footer()}
+        <Button variant="ghost" onclick={() => (dialogOpen = false)}>Cancel</Button>
+        <Button
+            variant="primary"
+            onclick={() => {
+                dialogOpen = false;
+                toast('Routine created', 'success');
+            }}
+        >
+            Create routine
+        </Button>
+    {/snippet}
+    <div class="demo-stack">
+        <FormField label="Task name" forId="dialog-task-name" hint="Visible in every device after sync.">
+            <Input id="dialog-task-name" bind:value={dialogTask} />
+        </FormField>
+        <FormField label="Cadence" forId="dialog-cadence">
+            <Select
+                id="dialog-cadence"
+                bind:value={dialogCadence}
+                options={[
+                    { value: 'daily', label: 'Every day' },
+                    { value: 'weekly', label: 'Every week' },
+                    { value: 'monthly', label: 'Every month' },
+                ]}
+            />
+        </FormField>
+    </div>
+</Dialog>
+
+<ConfirmDialog
+    open={confirmOpen}
+    title="Skip this occurrence?"
+    message="The occurrence is marked as skipped in history. Future occurrences keep the configured cadence."
+    confirmLabel="Skip occurrence"
+    cancelLabel="Keep it"
+    tone="danger"
+    onConfirm={confirmAction}
+    onClose={() => (confirmOpen = false)}
+/>
+
+<CommandPalette
+    open={paletteOpen}
+    items={paletteItems}
+    placeholder="Type a command or search…"
+    onselect={handleCommand}
+    onClose={() => (paletteOpen = false)}
+/>
+
+<Drawer
+    open={drawerOpen}
+    title="Routine details"
+    description="Local reminder schedule and recent history for this routine."
+    onClose={() => (drawerOpen = false)}
+>
+    {#snippet footer()}
+        <Button variant="ghost" onclick={() => (drawerOpen = false)}>Close</Button>
+        <Button variant="primary" onclick={() => { drawerOpen = false; toast('Routine saved', 'success'); }}>
+            Save changes
+        </Button>
+    {/snippet}
+    <div class="demo-stack">
+        <KeyValueList items={kvItems} />
+        <Timeline items={timelineItems.slice(0, 3)} />
+    </div>
+</Drawer>
+
+<Dialog
+    open={sourceModal.open}
+    title={`${sourceModal.title} · demo source`}
+    description="Svelte markup used for this card in the component catalog."
+    width="820px"
+    onClose={() => sourceModal.close()}
+>
+    <CodeBlock title="App.svelte" language="svelte" code={sourceModal.code} />
+</Dialog>
+
+<ToastHost />

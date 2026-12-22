@@ -1,0 +1,34 @@
+{
+    "extends": "@tsconfig/svelte/tsconfig.json",
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "strict": true,
+        "verbatimModuleSyntax": true,
+        "isolatedModules": true,
+        "skipLibCheck": true,
+        "noEmit": true,
+        "types": [
+            "svelte"
+        ],
+        "allowImportingTsExtensions": true,
+        "paths": {
+            "tool-roll": [
+                "../src/lib/index.ts"
+            ],
+            "tool-roll/style.css": [
+                "../src/lib/styles/tool-roll.css"
+            ]
+        }
+    },
+    "include": [
+        "src/**/*.ts",
+        "src/**/*.svelte"
+    ],
+    "contentMappers": [
+        {
+            "package": "@sveltejs/ts-content-mapper"
+        }
+    ]
+}

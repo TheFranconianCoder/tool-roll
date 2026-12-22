@@ -1,0 +1,185 @@
+<script lang="ts">
+    import { tick, type Snippet } from 'svelte';
+
+    import IconButton from './IconButton.svelte';
+
+    interface Props {
+        open: boolean;
+        title?: string;
+        description?: string;
+        width?: string;
+        onClose: () => void;
+        children?: Snippet;
+        footer?: Snippet;
+    }
+
+    let {
+        open,
+        title,
+        description,
+        width = '460px',
+        onClose,
+        children,
+        footer,
+    }: Props = $props();
+
+    let panel: HTMLDivElement | undefined = $state();
+    let previousFocus: HTMLElement | null = null;
+
+    $effect(() => {
+        if (!open) return;
+        previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        void tick().then(() => panel?.focus());
+
+        const onKey = (event: KeyboardEvent): void => {
+            if (!open) return;
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                onClose();
+                return;
+            }
+            if (event.key !== 'Tab' || !panel) return;
+            const focusable = panel.querySelectorAll<HTMLElement>(
+                'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            );
+            if (focusable.length === 0) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        };
+
+        window.addEventListener('keydown', onKey);
+        return () => {
+            window.removeEventListener('keydown', onKey);
+            previousFocus?.focus?.();
+        };
+    });
+</script>
+
+{#if open}
+    <div class="tr-overlay">
+        <button class="tr-overlay__bg" type="button" aria-label="Close dialog" onclick={onClose}></button>
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+        <div
+            class="tr-dialog"
+            bind:this={panel}
+            role="dialog"
+            aria-modal="true"
+            aria-label={title ?? 'Dialog'}
+            tabindex="-1"
+            style:width={`min(${width}, calc(100vw - 32px))`}
+>
+            {#if title || description}
+                <header class="tr-dialog__head">
+                    <div class="tr-dialog__heading">
+                        {#if title}<h2>{title}</h2>{/if}
+                        {#if description}<p>{description}</p>{/if}
+                    </div>
+                    <IconButton icon="close" label="Close" size="sm" onclick={onClose} />
+                </header>
+            {/if}
+            <div class="tr-dialog__body">
+                {#if children}{@render children()}{/if}
+            </div>
+            {#if footer}<footer class="tr-dialog__foot">{@render footer()}</footer>{/if}
+        </div>
+    </div>
+{/if}
+
+<style>
+    .tr-overlay {
+        position: fixed;
+        z-index: 60;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+    }
+
+    .tr-overlay__bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: rgb(0 0 0 / 38%);
+        backdrop-filter: blur(3px);
+    }
+
+    .tr-dialog {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100dvh - 40px);
+        border: 1px solid var(--tr-line);
+        border-radius: var(--tr-radius);
+        background: var(--tr-bg-elevated);
+        box-shadow: var(--tr-shadow-pop);
+        outline: none;
+        animation: tr-dialog-in 0.17s var(--tr-ease);
+    }
+
+    .tr-dialog__head {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 17px 14px 10px 19px;
+    }
+
+    .tr-dialog__heading {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .tr-dialog__head h2 {
+        margin: 0;
+        color: var(--tr-ink);
+        font-size: 16px;
+        font-weight: 650;
+        letter-spacing: -0.015em;
+    }
+
+    .tr-dialog__head p {
+        margin: 4px 0 0;
+        color: var(--tr-muted);
+        font-size: 12.5px;
+        line-height: 1.55;
+    }
+
+    .tr-dialog__body {
+        min-height: 0;
+        overflow: auto;
+        padding: 4px 19px 18px;
+        color: var(--tr-ink-2);
+        font-size: 13.5px;
+        line-height: 1.6;
+    }
+
+    .tr-dialog__foot {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 7px;
+        padding: 12px 17px;
+        border-top: 1px solid var(--tr-line);
+    }
+
+    @keyframes tr-dialog-in {
+        from {
+            opacity: 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .tr-dialog {
+            animation: none;
+        }
+    }
+</style>
