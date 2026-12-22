@@ -3,3 +3,6 @@ dist/
 .svelte-kit/
 *.log
 .DS_Store
+
+# Release notes drafted by the release skill before publishing
+/.release/

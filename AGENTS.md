@@ -19,6 +19,16 @@
 | `pnpm build:lib` | Build `dist/` locally with `svelte-package` (ignored, not published) |
 | `pnpm preview`| Serve the production demo build                  |
 
+## Release
+
+- Releases are source-only GitHub Releases cut from `main` with the repo-local release skill:
+  `.opencode/skills/release/scripts/release.sh X.Y.Z [--prerelease]`. The tag (`vX.Y.Z`) is the
+  installable version for `pnpm add github:TheFranconianCoder/tool-roll#vX.Y.Z` and must match
+  `package.json`; mark `0.x` releases `--prerelease`.
+- Pending notes live in ignored `.release/title.txt` and `.release/notes.md`; never commit or push
+  from the release script, and never move or recreate an existing tag. See
+  `.opencode/skills/release/SKILL.md`.
+
 ## Conventions
 
 - Components live in `src/lib/components/*.svelte`
