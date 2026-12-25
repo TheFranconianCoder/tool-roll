@@ -60,8 +60,9 @@
         Toolbar,
         Tooltip,
         VirtualList,
-        applyTheme,
+        applyThemePreset,
         icons,
+        themePresets,
         toast,
         type AccordionItem,
         type BreadcrumbItem,
@@ -80,6 +81,7 @@
         type TableColumn,
         type TabItem,
         type ThemeMode,
+        type ThemePreset,
         type TimelineItem,
         type ToastTone,
     } from 'tool-roll';
@@ -87,28 +89,40 @@
     import DemoCard from './DemoCard.svelte';
     import { sourceModal } from './sourceModal.svelte';
 
-    const sections = [
+    interface CatalogSection {
+        id: string;
+        label: string;
+        summary: string;
+        components: string[];
+        icon: IconName;
+    }
+
+    const sections: CatalogSection[] = [
         {
             id: 'layouts',
             label: 'Layouts',
-            summary: 'Application shells with optional sidebar and top bar, headers, navigation and structural primitives.',
-            components: ['AppLayout', 'Card', 'PageHeader', 'Breadcrumb', 'Toolbar', 'SidebarNav', 'Avatar', 'Separator'],
+            icon: 'monitor',
+            summary: 'Application shells with optional collapsible sidebar, mandatory top bar, headers, navigation and structural primitives.',
+            components: ['AppLayout', 'BottomNav', 'Card', 'PageHeader', 'Breadcrumb', 'Toolbar', 'SidebarNav', 'Avatar', 'Separator'],
         },
         {
             id: 'tokens',
             label: 'Design tokens',
+            icon: 'spark',
             summary: 'Palette, typography, radii and theme tokens for light and dark surfaces.',
             components: ['Palette', 'Typography', 'Icons'],
         },
         {
             id: 'actions',
             label: 'Buttons & indicators',
+            icon: 'play',
             summary: 'Buttons, toggles, tooltips, status lamps, badges, chips and shortcuts.',
             components: ['Button', 'IconButton', 'Toggle', 'Tooltip', 'Badge', 'Chip', 'Kbd', 'Lamp', 'Shortcut', 'Spinner'],
         },
         {
             id: 'forms',
             label: 'Forms & selections',
+            icon: 'edit',
             summary: 'Inputs, menus, checkboxes, switches, radios, sliders, calendars and pickers.',
             components: [
                 'FormField',
@@ -132,33 +146,55 @@
         {
             id: 'lists',
             label: 'Lists, diff & code',
+            icon: 'list',
             summary: 'Interactive rows, detail lists, windowed lists, highlighted code, unified diffs and log lines.',
             components: ['ListRow', 'SectionList', 'KeyValueList', 'VirtualList', 'CodeBlock', 'DiffView', 'LogLine'],
         },
         {
             id: 'data',
             label: 'Data & indicators',
+            icon: 'activity',
             summary: 'Stats, determinate progress bars and dense tables.',
             components: ['Stat', 'ProgressBar', 'Table'],
         },
         {
             id: 'navigation',
             label: 'Navigation & disclosure',
+            icon: 'menu',
             summary: 'Tabs, accordions, pagination and vertical event history.',
             components: ['Tabs', 'Accordion', 'Pagination', 'Timeline'],
         },
         {
             id: 'feedback',
             label: 'Alerts & feedback',
+            icon: 'info',
             summary: 'Inline alerts, toasts, empty states and loading placeholders.',
             components: ['Alert', 'ToastHost', 'EmptyState', 'Skeleton', 'LoadingBlock'],
         },
         {
             id: 'overlays',
             label: 'Dialogs & palette',
+            icon: 'layers',
             summary: 'Dialogs, drawers, anchored menus and the keyboard command palette.',
             components: ['Dialog', 'ConfirmDialog', 'ActionMenu', 'Drawer', 'CommandPalette'],
         },
+        {
+            id: 'themes',
+            label: 'Themes',
+            icon: 'sun',
+            summary: 'Selectable colour presets with the Studio default and modern variants for light and dark modes.',
+            components: ['Theme presets', 'Palette preview'],
+        },
+    ];
+
+    const catalogItems: NavItem[] = [
+        { id: 'overview', label: 'Overview', href: '#overview', icon: 'grid' },
+        ...sections.map(section => ({
+            id: section.id,
+            label: section.label,
+            href: `#${section.id}`,
+            icon: section.icon,
+        })),
     ];
 
     const iconNames = Object.keys(icons) as IconName[];
@@ -221,7 +257,7 @@
     const navItems: NavItem[] = [
         { id: 'overview', label: 'Overview', icon: 'grid' },
         { id: 'routines', label: 'Routines', icon: 'repeat', count: 12 },
-        { id: 'history', label: 'History', icon: 'clock' },
+        { id: 'history', label: 'History', icon: 'clock', count: 3 },
         { id: 'settings', label: 'Settings', icon: 'settings' },
     ];
 
@@ -499,7 +535,11 @@ export function completeRoutine(routine: Routine): boolean {
 }`,
     };
 
-    let theme: ThemeMode = $state('dark');
+    let theme: ThemeMode = $state('auto');
+    let themePreset = $state<ThemePreset>('studio');
+    let settingsOpen = $state(false);
+    let settingsCheckUpdates = $state(true);
+    let settingsRememberSidebar = $state(true);
     let activeSection = $state<string | null>(typeof window === 'undefined' ? null : sectionFromHash());
     let inspectorPinned = $state(true);
     let wrapLines = $state(false);
@@ -516,6 +556,8 @@ export function completeRoutine(routine: Routine): boolean {
     let name = $state('Turnus');
     let email = $state('not-an-email');
     let notes = $state('Recurring routines, maintenance windows and household deadlines.');
+    let monoPath = $state('~/.config/turnus.toml');
+    let monoKey = $state('turnus:routines:2026');
     let role = $state('maintainer');
     let cadence = $state('weekly');
     let includeHistory = $state(true);
@@ -529,6 +571,8 @@ export function completeRoutine(routine: Routine): boolean {
     let drawerOpen = $state(false);
     let radioValue = $state('weekly');
     let rangeValue = $state(72);
+    let rangeStart = $state(30);
+    let rangeEnd = $state(120);
     let comboboxValue = $state('weekly');
     let multiValues = $state<string[]>(['reminders', 'sync']);
     let calendarDate = $state('2026-12-24');
@@ -542,6 +586,17 @@ export function completeRoutine(routine: Routine): boolean {
         activeSection === null
             ? 'Overview'
             : (sections.find(section => section.id === activeSection)?.label ?? 'Overview')
+    );
+    const activeSectionSummary = $derived(
+        activeSection === null
+            ? 'Parts for serious tools. Every component in tool-roll, live and interactive.'
+            : (sections.find(section => section.id === activeSection)?.summary ?? '')
+    );
+    const activeThemePreset = $derived(
+        themePresets.find(option => option.id === themePreset) ?? themePresets[0]
+    );
+    const themeModeLabel = $derived(
+        theme === 'auto' ? 'System' : theme === 'light' ? 'Light' : 'Dark'
     );
 
     function sectionFromHash(): string | null {
@@ -559,6 +614,17 @@ export function completeRoutine(routine: Routine): boolean {
         const main = document.querySelector<HTMLElement>('.tr-app-layout__main');
         if (main) main.scrollTop = 0;
         window.scrollTo(0, 0);
+    }
+
+    function selectCatalog(item: NavItem): void {
+        const sectionId = item.id === 'overview' ? null : item.id;
+        const hash = sectionId ?? 'overview';
+        if (window.location.hash !== `#${hash}`) {
+            window.history.pushState(null, '', `#${hash}`);
+        }
+        scrollMainTop();
+        activeSection = sectionId;
+        void tick().then(scrollMainTop);
     }
 
     function selectSection(sectionId: string | null, event: MouseEvent): void {
@@ -595,7 +661,7 @@ export function completeRoutine(routine: Routine): boolean {
     });
 
     $effect(() => {
-        applyTheme(theme);
+        applyThemePreset(themePreset);
     });
 
     function runAction(): void {
@@ -608,6 +674,15 @@ export function completeRoutine(routine: Routine): boolean {
 
     function notify(tone: ToastTone, message: string): void {
         toast(message, tone);
+    }
+
+    function openSettings(): void {
+        settingsOpen = true;
+    }
+
+    function saveSettings(): void {
+        settingsOpen = false;
+        toast('Settings saved', 'success');
     }
 
     function handleWindowKeydown(event: KeyboardEvent): void {
@@ -633,116 +708,67 @@ export function completeRoutine(routine: Routine): boolean {
 
 <svelte:window onkeydown={handleWindowKeydown} />
 
-<AppLayout padding="none" sidebarLabel="Component catalog">
+<AppLayout
+    padding="md"
+    sidebarLabel="Component catalog"
+    brandIcon={`${import.meta.env.BASE_URL}icon.svg`}
+    brandName="Tool Roll"
+    brandSubline="Component library"
+    persistKey="tool-roll-demo:sidebar-collapsed"
+    navItems={catalogItems}
+    activeNav={activeSection ?? 'overview'}
+    onnavselect={selectCatalog}
+    mobileNavLabel="Component catalog"
+    bind:theme={theme}
+    onsettings={openSettings}
+>
     {#snippet sidebar()}
         <div class="demo-sidebar">
-            <div class="demo-brand">
-                <span class="demo-brand__mark">
-                    <svg viewBox="0 0 64 64" width="22" height="22" aria-hidden="true">
-                        <path
-                            d="M31 14 18 50M33 14l12 36"
-                            fill="none"
-                            stroke="var(--tr-ink)"
-                            stroke-width="4.5"
-                            stroke-linecap="round"
-                        />
-                        <path
-                            d="M26 40c4 3 8 3 12 0"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="3.5"
-                            stroke-linecap="round"
-                        />
-                        <circle cx="32" cy="12" r="4.5" fill="currentColor"/>
-                    </svg>
-                </span>
-                <span>
-                    <span class="demo-brand__name">Tool Roll</span>
-                    <span class="demo-brand__sub">Svelte component library</span>
-                </span>
-            </div>
-            <p class="demo-side-note">
-                Dense, accessible primitives derived from the working interfaces of Thought Keeper, Tachograph,
-                Crowsnest, Roughcast and the studio design system.
-            </p>
-            <div class="demo-nav-label">Catalog</div>
-            <nav class="demo-nav" aria-label="Component catalog">
-                <a
-                    class={`demo-nav__item ${activeSection === null ? 'is-active' : ''}`}
-                    href="#overview"
-                    aria-current={activeSection === null ? 'page' : undefined}
-                    onclick={event => selectSection(null, event)}
-                >
-                    Overview
-                </a>
-                {#each sections as section (section.id)}
-                    <a
-                        class={`demo-nav__item ${activeSection === section.id ? 'is-active' : ''}`}
-                        href={`#${section.id}`}
-                        aria-current={activeSection === section.id ? 'page' : undefined}
-                        onclick={event => selectSection(section.id, event)}
-                    >
-                        {section.label}
-                    </a>
-                {/each}
-            </nav>
-            <div class="demo-sidebar__foot">
-                Foundational layer · v0.1.0<br />
-                Svelte 5 runes · CSS custom properties
+            <SidebarNav
+                title="Catalog"
+                ariaLabel="Component catalog"
+                items={catalogItems}
+                active={activeSection ?? 'overview'}
+                onselect={selectCatalog}
+            />
+            <div class="demo-sidebar__foot tr-sidebar-footer">
+                <div class="demo-sidebar__foot-row">
+                    <span>Tool Roll</span>
+                    <span class="tr-mono">v0.1.0</span>
+                </div>
+                <div class="demo-sidebar__foot-row">
+                    <span>Theme</span>
+                    <span>{activeThemePreset.name} · {themeModeLabel}</span>
+                </div>
+                <div class="demo-sidebar__foot-row">
+                    <span>Catalog</span>
+                    <span>{sections.length} groups</span>
+                </div>
+                <div class="demo-sidebar__foot-row">
+                    <span>Stack</span>
+                    <span>Svelte 5 · TS · Shiki</span>
+                </div>
             </div>
         </div>
     {/snippet}
     {#snippet topbar()}
-        <span class="demo-topbar__title">{activeSectionLabel}</span>
         <div class="demo-topbar__actions">
-            <div class="demo-theme-switch" role="group" aria-label="Color theme">
-                <Tooltip text="Light theme">
-                    <IconButton
-                        icon="sun"
-                        label="Light theme"
-                        size="sm"
-                        active={theme === 'light'}
-                        onclick={() => (theme = 'light')}
-                    />
-                </Tooltip>
-                <Tooltip text="Dark theme">
-                    <IconButton
-                        icon="moon"
-                        label="Dark theme"
-                        size="sm"
-                        active={theme === 'dark'}
-                        onclick={() => (theme = 'dark')}
-                    />
-                </Tooltip>
-                <Tooltip text="Follow system">
-                    <IconButton
-                        icon="monitor"
-                        label="System theme"
-                        size="sm"
-                        active={theme === 'auto'}
-                        onclick={() => (theme = 'auto')}
-                    />
-                </Tooltip>
-            </div>
             <Button variant="secondary" onclick={() => (paletteOpen = true)}>
                 {#snippet icon()}<Icon name="command" size={14} />{/snippet}
                 Command palette
             </Button>
         </div>
     {/snippet}
+    {#snippet profile()}
+        <Avatar name="Ada Lovelace" size="sm" />
+    {/snippet}
     <div class="demo-main">
         <div class="demo-content">
-            <header class="demo-hero">
-                <div>
-                    <div class="demo-hero__eyebrow">Foundations · Component catalog</div>
-                    <h1>Parts for serious tools.</h1>
-                    <p class="demo-hero__lead">
-                        Every component in <span class="tr-mono">tool-roll</span>, live and interactive. Use the
-                        theme switch to inspect both modes, open the command palette with <Shortcut keys="⌘ K" />,
-                        and trigger dialogs, toasts and form states below.
-                    </p>
-                </div>
-            </header>
+            <PageHeader
+                eyebrow="Foundations · Component catalog"
+                title={activeSectionLabel}
+                description={activeSectionSummary}
+            />
 
             {#if activeSection === null}
                 <section id="overview" class="demo-overview" aria-labelledby="catalog-overview-title">
@@ -767,10 +793,6 @@ export function completeRoutine(routine: Routine): boolean {
             {/if}
 
             <section id="tokens" class="demo-section" hidden={activeSection !== 'tokens'}>
-                <div class="demo-section__head">
-                    <h2>Design tokens</h2>
-                    <span>CSS custom properties · light & dark</span>
-                </div>
                 <div class="demo-grid">
                     <DemoCard title="Palette" description="Warm paper in light mode, deep graphite in dark mode.">
                         <div class="demo-swatch-grid">
@@ -825,10 +847,6 @@ export function completeRoutine(routine: Routine): boolean {
             </section>
 
             <section id="actions" class="demo-section" hidden={activeSection !== 'actions'}>
-                <div class="demo-section__head">
-                    <h2>Buttons & indicators</h2>
-                    <span>Actions · states · status lamps</span>
-                </div>
                 <div class="demo-grid">
                     <DemoCard title="Buttons" description="Primary, secondary, ghost and danger variants in three sizes.">
                         <div class="demo-stack">
@@ -843,7 +861,7 @@ export function completeRoutine(routine: Routine): boolean {
                                 <Button variant="secondary">Medium</Button>
                                 <Button variant="secondary" size="lg">Large</Button>
                                 <Button variant="primary" loading={working} onclick={runAction}>
-                                    {working ? 'Syncing…' : 'Run sync'}
+                                    Run sync
                                 </Button>
                             </div>
                             <div class="demo-row">
@@ -853,9 +871,16 @@ export function completeRoutine(routine: Routine): boolean {
                                     With icon snippet
                                 </Button>
                             </div>
+                            <div class="demo-row">
+                                <Button variant="primary" loading>Create routine</Button>
+                                <Button variant="secondary" loading>Sync now</Button>
+                                <Button variant="ghost" loading>Dismiss</Button>
+                                <Button variant="danger" loading>Remove</Button>
+                            </div>
                             <p class="demo-note">
-                                Loading state disables the button, announces <span class="tr-mono">aria-busy</span> and
-                                keeps the label width stable.
+                                Busy state disables the button, announces <span class="tr-mono">aria-busy</span> and
+                                overlays three pulsing activity dots without changing the button's dimensions or label.
+                                The busy row matches the variants above; click <em>Run sync</em> for a live transition.
                             </p>
                         </div>
                     </DemoCard>
@@ -932,10 +957,6 @@ export function completeRoutine(routine: Routine): boolean {
             </section>
 
             <section id="forms" class="demo-section" hidden={activeSection !== 'forms'}>
-                <div class="demo-section__head">
-                    <h2>Forms & selections</h2>
-                    <span>Fields · selection · toggles</span>
-                </div>
                 <div class="demo-grid">
                     <DemoCard title="Text inputs" description="Controlled with bind:value; native focus styles and error wiring.">
                         <div class="demo-form-grid">
@@ -954,6 +975,12 @@ export function completeRoutine(routine: Routine): boolean {
                             </FormField>
                             <FormField label="Cadence" forId="demo-cadence" hint="Rules are stored with a local timezone.">
                                 <Input id="demo-cadence" value="Every 6 weeks" mono readonly />
+                            </FormField>
+                            <FormField label="Config path" forId="demo-mono-path" hint="Mono option: Fira Code at the same 13px size.">
+                                <Input id="demo-mono-path" bind:value={monoPath} mono />
+                            </FormField>
+                            <FormField label="Namespace key" forId="demo-mono-key" hint="Use mono for identifiers, paths and versions.">
+                                <Input id="demo-mono-key" bind:value={monoKey} mono />
                             </FormField>
                         </div>
                         <div style="margin-top: 13px" class="demo-stack">
@@ -978,7 +1005,7 @@ export function completeRoutine(routine: Routine): boolean {
                                 />
                             </FormField>
                             <div class="demo-row demo-row--space">
-                                <span class="demo-muted">Selected: <span class="tr-mono">{cadence}</span></span>
+                                <span class="demo-note">Selected: <span class="tr-mono">{cadence}</span></span>
                                 <Badge tone="accent">local</Badge>
                             </div>
                             <div>
@@ -1002,12 +1029,20 @@ export function completeRoutine(routine: Routine): boolean {
                     </DemoCard>
                 </div>
                 <div class="demo-grid" style="margin-top: 14px">
-                    <DemoCard title="Grouped choices" description="Fieldset, radio group and styled range slider.">
+                    <DemoCard title="Grouped choices" description="Fieldset, radio group and single or dual-handle range sliders.">
                         <div class="demo-stack">
                             <Fieldset legend="Recurrence family" description="Choose how occurrences are generated.">
                                 <RadioGroup name="cadence-radio" bind:value={radioValue} options={radioOptions} legend="Cadence" />
                             </Fieldset>
                             <RangeSlider id="demo-range" bind:value={rangeValue} label="Reminder lead time (minutes)" max={240} step={5} />
+                            <RangeSlider
+                                id="demo-range-window"
+                                bind:value={rangeStart}
+                                bind:end={rangeEnd}
+                                label="Reminder window (minutes)"
+                                max={240}
+                                step={5}
+                            />
                         </div>
                     </DemoCard>
                     <DemoCard title="Advanced inputs" description="Combobox, multi-select, date picker and standalone calendar.">
@@ -1026,7 +1061,7 @@ export function completeRoutine(routine: Routine): boolean {
                                     <p class="demo-kicker">Selected: <span class="tr-mono">{datePickerValue || 'none'}</span></p>
                                     <p class="demo-note">
                                         Combobox: <span class="tr-mono">{comboboxValue}</span><br />
-                                        Range: <span class="tr-mono">{rangeValue}</span> · Radio: <span class="tr-mono">{radioValue}</span>
+                                        Range: <span class="tr-mono">{rangeValue}</span> · Window: <span class="tr-mono">{rangeStart} to {rangeEnd}</span> · Radio: <span class="tr-mono">{radioValue}</span>
                                     </p>
                                 </div>
                             </div>
@@ -1040,25 +1075,27 @@ export function completeRoutine(routine: Routine): boolean {
             </section>
 
             <section id="layouts" class="demo-section" hidden={activeSection !== 'layouts'}>
-                <div class="demo-section__head">
-                    <h2>Layouts</h2>
-                    <span>App shell variants · headers · breadcrumbs · navigation · dividers</span>
-                </div>
                 <div class="demo-stack">
                     <DemoCard
                         title="App layout"
-                        description="Application shell with optional sidebar and custom header around a rounded inset main surface."
+                        description="Application shell with optional sidebar, forced collapsed rail at medium width and icon-only mobile bottom navigation on very narrow containers."
                     >
-                        <AppLayout class="demo-app-layout" height="480px" sidebarLabel="Turnus workspace">
+                        <AppLayout
+                            class="demo-app-layout"
+                            height="480px"
+                            sidebarLabel="Turnus workspace"
+                            brandIcon={`${import.meta.env.BASE_URL}demo-squircle.svg`}
+                            brandName="Turnus"
+                            brandSubline="Workspace"
+                            navItems={navItems}
+                            activeNav={appNavActive}
+                            onnavselect={item => (appNavActive = item.id)}
+                            mobileNavLabel="Turnus workspace"
+                            bind:theme={theme}
+                            onsettings={openSettings}
+                        >
                             {#snippet sidebar()}
                                 <div class="demo-app-sidebar">
-                                    <div class="demo-brand">
-                                        <span class="demo-brand__mark"><Icon name="tool" size={18} /></span>
-                                        <span>
-                                            <span class="demo-brand__name">Turnus</span>
-                                            <span class="demo-brand__sub">Workspace</span>
-                                        </span>
-                                    </div>
                                     <SidebarNav
                                         title="Routines"
                                         items={navItems}
@@ -1072,12 +1109,13 @@ export function completeRoutine(routine: Routine): boolean {
                                 </div>
                             {/snippet}
                             {#snippet topbar()}
-                                <span class="demo-app-topbar__title">Check heating filters</span>
                                 <Badge tone="success">Active</Badge>
                                 <span class="demo-app-topbar__spacer"></span>
                                 <Tooltip text="Search">
                                     <IconButton icon="search" label="Search" />
                                 </Tooltip>
+                            {/snippet}
+                            {#snippet profile()}
                                 <Avatar name="Ada Lovelace" size="sm" />
                             {/snippet}
                             <PageHeader
@@ -1120,7 +1158,7 @@ export function completeRoutine(routine: Routine): boolean {
                     <div class="demo-grid">
                         <DemoCard
                             title="Sidebar + content"
-                            description="Top bar omitted; the sidebar sits directly beside the rounded workspace."
+                            description="Compact sidebar beside the workspace; very narrow containers switch to the icon-only mobile bottom navigation with count markers."
                         >
                             <AppLayout
                                 class="demo-app-variant"
@@ -1128,16 +1166,18 @@ export function completeRoutine(routine: Routine): boolean {
                                 padding="sm"
                                 sidebarWidth="176px"
                                 sidebarLabel="Compact sidebar"
+                                brandIcon={`${import.meta.env.BASE_URL}demo-squircle.svg`}
+                                brandName="Turnus"
+                                brandSubline="Workspace"
+                                navItems={navItems}
+                                activeNav={appNavActive}
+                                onnavselect={item => (appNavActive = item.id)}
+                                mobileNavLabel="Turnus workspace"
+                                bind:theme={theme}
+                                onsettings={openSettings}
                             >
                                 {#snippet sidebar()}
                                     <div class="demo-app-sidebar">
-                                        <div class="demo-brand">
-                                            <span class="demo-brand__mark"><Icon name="tool" size={18} /></span>
-                                            <span>
-                                                <span class="demo-brand__name">Turnus</span>
-                                                <span class="demo-brand__sub">Workspace</span>
-                                            </span>
-                                        </div>
                                         <SidebarNav
                                             title="Workspace"
                                             items={navItems}
@@ -1150,7 +1190,8 @@ export function completeRoutine(routine: Routine): boolean {
                                     <p class="demo-kicker">Sidebar only</p>
                                     <h3 class="demo-app-variant__title">Routines</h3>
                                     <p class="demo-note">
-                                        No top bar. The main surface keeps its rounded frame and scrolls on its own.
+                                        The standard top bar remains above the workspace, and narrow containers
+                                        switch to the bottom navigation with count markers.
                                     </p>
                                     <div class="demo-row">
                                         <Button variant="primary" size="sm">New routine</Button>
@@ -1161,13 +1202,23 @@ export function completeRoutine(routine: Routine): boolean {
                         </DemoCard>
                         <DemoCard
                             title="Top bar + content"
-                            description="Sidebar omitted; the outer shell collapses to one column."
+                            description="Sidebar omitted; the outer shell collapses to one column with the standard top bar."
                         >
-                            <AppLayout class="demo-app-variant" height="300px" padding="sm">
+                            <AppLayout
+                                class="demo-app-variant"
+                                height="300px"
+                                padding="sm"
+                                brandIcon={`${import.meta.env.BASE_URL}demo-squircle.svg`}
+                                brandName="Turnus"
+                                brandSubline="Workspace"
+                                bind:theme={theme}
+                                onsettings={openSettings}
+                            >
                                 {#snippet topbar()}
-                                    <span class="demo-app-topbar__title">Workspace</span>
                                     <Badge tone="accent">Local</Badge>
                                     <span class="demo-app-topbar__spacer"></span>
+                                {/snippet}
+                                {#snippet profile()}
                                     <Avatar name="Ada Lovelace" size="sm" />
                                 {/snippet}
                                 <div class="demo-app-variant__content">
@@ -1186,15 +1237,24 @@ export function completeRoutine(routine: Routine): boolean {
                     </div>
                     <DemoCard
                         title="Content only"
-                        description="Sidebar and top bar omitted; only the rounded main surface remains."
+                        description="Sidebar omitted; the mandatory top bar and rounded main surface remain."
                     >
-                        <AppLayout class="demo-app-variant" height="220px" padding="sm">
+                        <AppLayout
+                            class="demo-app-variant"
+                            height="220px"
+                            padding="sm"
+                            brandIcon={`${import.meta.env.BASE_URL}demo-squircle.svg`}
+                            brandName="Turnus"
+                            brandSubline="Workspace"
+                            bind:theme={theme}
+                            onsettings={openSettings}
+                        >
                             <div class="demo-app-variant__content">
                                 <p class="demo-kicker">Content only</p>
                                 <h3 class="demo-app-variant__title">Focused workspace</h3>
                                 <p class="demo-note">
-                                    Both shell slots are optional, so the layout can frame a single task or embed a
-                                    focused pane.
+                                    The sidebar slot is optional while the standard top bar stays in place, so the
+                                    layout can frame a single task or embed a focused pane.
                                 </p>
                                 <div class="demo-row">
                                     <Button variant="secondary" size="sm">Open settings</Button>
@@ -1202,8 +1262,9 @@ export function completeRoutine(routine: Routine): boolean {
                             </div>
                         </AppLayout>
                     </DemoCard>
-                    <DemoCard title="Page header" description="Eyebrow, title, description, metadata and actions.">
+                    <DemoCard title="Page header" description="Title, description, metadata and actions; sticky in the main layout.">
                         <PageHeader
+                            sticky={false}
                             eyebrow="Turnus · Routine"
                             title="Check heating filters"
                             description="Recurring household maintenance with local reminders and Syncraft-backed history."
@@ -1230,7 +1291,11 @@ export function completeRoutine(routine: Routine): boolean {
                                 </Toolbar>
                             </div>
                         </DemoCard>
-                        <DemoCard title="Sidebar navigation" description="Active item, icons and counts.">
+                        <DemoCard
+                            class="demo-sidebar-nav-card"
+                            title="Sidebar navigation"
+                            description="Active item, icons and counts; collapsed items show counts as icon markers."
+                        >
                             <SidebarNav
                                 title="Turnus"
                                 items={navItems}
@@ -1269,10 +1334,6 @@ export function completeRoutine(routine: Routine): boolean {
             </section>
 
             <section id="lists" class="demo-section" hidden={activeSection !== 'lists'}>
-                <div class="demo-section__head">
-                    <h2>Lists, diff & code</h2>
-                    <span>Rows · details · section lists · virtual lists · code · diffs · logs</span>
-                </div>
                 <div class="demo-grid">
                     <DemoCard title="List rows" description="Interactive rows with leading icon and trailing badge.">
                         <div class="demo-stack">
@@ -1394,10 +1455,6 @@ export function completeRoutine(routine: Routine): boolean {
             </section>
 
             <section id="data" class="demo-section" hidden={activeSection !== 'data'}>
-                <div class="demo-section__head">
-                    <h2>Data & indicators</h2>
-                    <span>Stats · progress · tables</span>
-                </div>
                 <div class="demo-stack">
                     <DemoCard title="Metrics & progress" description="Compact readouts and determinate progress bars.">
                         <div class="demo-stack">
@@ -1428,10 +1485,6 @@ export function completeRoutine(routine: Routine): boolean {
             </section>
 
             <section id="navigation" class="demo-section" hidden={activeSection !== 'navigation'}>
-                <div class="demo-section__head">
-                    <h2>Navigation & disclosure</h2>
-                    <span>Tabs · accordion · pagination · history</span>
-                </div>
                 <div class="demo-grid">
                     <DemoCard title="Tabs" description="Underline tabs with optional counts.">
                         <Tabs items={tabItems} bind:value={activeTab} ariaLabel="Routine sections" />
@@ -1468,10 +1521,6 @@ export function completeRoutine(routine: Routine): boolean {
             </section>
 
             <section id="feedback" class="demo-section" hidden={activeSection !== 'feedback'}>
-                <div class="demo-section__head">
-                    <h2>Alerts & feedback</h2>
-                    <span>Inline messages · toasts · empty states</span>
-                </div>
                 <div class="demo-grid">
                     <DemoCard title="Alerts" description="Inline status messages with optional title and semantic chrome.">
                         <div class="demo-stack">
@@ -1526,10 +1575,6 @@ export function completeRoutine(routine: Routine): boolean {
             </section>
 
             <section id="overlays" class="demo-section" hidden={activeSection !== 'overlays'}>
-                <div class="demo-section__head">
-                    <h2>Dialogs & palette</h2>
-                    <span>Focus traps · Escape · keyboard navigation</span>
-                </div>
                 <DemoCard title="Overlay primitives" description="All overlays close on Escape and restore focus to the trigger.">
                     <div class="demo-grid">
                         <div class="demo-stack">
@@ -1578,10 +1623,62 @@ export function completeRoutine(routine: Routine): boolean {
                 </div>
             </section>
 
-            <footer class="demo-footer">
-                <span>Tool Roll · UI foundations for dense tool UIs</span>
-                <span>Svelte 5 · TypeScript · Shiki highlighting</span>
-            </footer>
+            <section id="themes" class="demo-section" hidden={activeSection !== 'themes'}>
+                <DemoCard
+                    title="Theme presets"
+                    description="Choose a palette for the live catalog. Studio is the default; every card previews its own surfaces and signals."
+                >
+                    <div class="demo-theme-grid">
+                        {#each themePresets as option (option.id)}
+                            <button
+                                type="button"
+                                class={`demo-theme-card ${themePreset === option.id ? 'is-active' : ''}`}
+                                data-theme-preset={option.id}
+                                aria-pressed={themePreset === option.id}
+                                onclick={() => (themePreset = option.id)}
+                            >
+                                <div class="demo-theme-card__preview">
+                                    <div class="demo-theme-card__side">
+                                        <span class="demo-theme-card__mark"></span>
+                                        <span class="demo-theme-card__navline is-active"></span>
+                                        <span class="demo-theme-card__navline"></span>
+                                        <span class="demo-theme-card__navline"></span>
+                                    </div>
+                                    <div class="demo-theme-card__surface">
+                                        <div class="demo-theme-card__bar">
+                                            <span>{option.name}</span>
+                                            {#if option.id === 'studio'}
+                                                <span class="demo-theme-card__default">Default</span>
+                                            {/if}
+                                        </div>
+                                        <span class="demo-theme-card__sample">Clear signals, calm surfaces.</span>
+                                        <div class="demo-theme-card__controls">
+                                            <span class="demo-theme-card__button">Action</span>
+                                            <span class="demo-theme-card__badge">Ready</span>
+                                        </div>
+                                        <div class="demo-theme-card__dots" aria-hidden="true">
+                                            <span style="background: var(--tr-accent)"></span>
+                                            <span style="background: var(--tr-success)"></span>
+                                            <span style="background: var(--tr-warning)"></span>
+                                            <span style="background: var(--tr-danger)"></span>
+                                            <span style="background: var(--tr-info)"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="demo-theme-card__meta">
+                                    <div class="demo-theme-card__heading">
+                                        <span class="demo-theme-card__name">{option.name}</span>
+                                        {#if themePreset === option.id}
+                                            <span class="demo-theme-card__selected">Selected</span>
+                                        {/if}
+                                    </div>
+                                    <p class="demo-theme-card__desc">{option.description}</p>
+                                </div>
+                            </button>
+                        {/each}
+                    </div>
+                </DemoCard>
+            </section>
         </div>
     </div>
 </AppLayout>
@@ -1667,6 +1764,43 @@ export function completeRoutine(routine: Routine): boolean {
     onClose={() => sourceModal.close()}
 >
     <CodeBlock title="App.svelte" language="svelte" code={sourceModal.code} />
+</Dialog>
+
+<Dialog
+    open={settingsOpen}
+    title="Settings"
+    description="Demo preferences for the component catalog."
+    width="560px"
+    onClose={() => (settingsOpen = false)}
+>
+    {#snippet footer()}
+        <Button variant="ghost" onclick={() => (settingsOpen = false)}>Cancel</Button>
+        <Button variant="primary" onclick={saveSettings}>Save settings</Button>
+    {/snippet}
+    <div class="demo-stack">
+        <Switch
+            bind:checked={settingsCheckUpdates}
+            label="Check for updates"
+            description="Run on launch and once a day."
+        />
+        <Switch
+            bind:checked={settingsRememberSidebar}
+            label="Remember sidebar state"
+            description="Restore the collapsed sidebar from local storage."
+        />
+        <FormField label="Interface theme" forId="demo-settings-theme">
+            <Select
+                id="demo-settings-theme"
+                value={theme}
+                options={[
+                    { value: 'auto', label: 'Follow system' },
+                    { value: 'light', label: 'Light' },
+                    { value: 'dark', label: 'Dark' },
+                ]}
+                onchange={value => (theme = value as ThemeMode)}
+            />
+        </FormField>
+    </div>
 </Dialog>
 
 <ToastHost />

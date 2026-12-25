@@ -2,6 +2,7 @@
     import type { Snippet } from 'svelte';
 
     import type { SectionListSection } from '../types';
+    import { stickyFade } from '../sticky';
 
     interface Props {
         sections: SectionListSection<T>[];
@@ -34,7 +35,7 @@
 >
     {#each sections as section (section.id)}
         <section class="tr-section-list__section" aria-labelledby={`${uid}-${section.id}`}>
-            <h3 class="tr-section-list__header" id={`${uid}-${section.id}`}>
+            <h3 class="tr-section-list__header tr-sticky-fade" id={`${uid}-${section.id}`} {@attach stickyFade}>
                 <span class="tr-section-list__title">{section.title}</span>
                 <span class="tr-section-list__count">{section.items.length}</span>
             </h3>
@@ -78,8 +79,8 @@
         min-height: 32px;
         margin: 0;
         padding: 8px 12px;
-        border-bottom: 1px solid var(--tr-line);
-        background: var(--tr-bg-muted);
+        background: transparent;
+        --tr-sticky-bg: var(--tr-bg-muted);
         color: var(--tr-muted);
         font-size: 10.5px;
         font-weight: 650;

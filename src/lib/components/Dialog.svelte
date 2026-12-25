@@ -1,3 +1,23 @@
+<script module lang="ts">
+    let scrollLockCount = 0;
+
+    function lockDocumentScroll(): () => void {
+        scrollLockCount += 1;
+        if (scrollLockCount === 1) {
+            document.documentElement.classList.add('tr-scroll-lock');
+        }
+        let released = false;
+        return () => {
+            if (released) return;
+            released = true;
+            scrollLockCount = Math.max(0, scrollLockCount - 1);
+            if (scrollLockCount === 0) {
+                document.documentElement.classList.remove('tr-scroll-lock');
+            }
+        };
+    }
+</script>
+
 <script lang="ts">
     import { tick, type Snippet } from 'svelte';
 
@@ -55,8 +75,43 @@
         };
 
         window.addEventListener('keydown', onKey);
+
+        const releaseScrollLock = lockDocumentScroll();
+        const onWheel = (event: WheelEvent): void => {
+            const target = event.target;
+            if (!(target instanceof Element)) {
+                event.preventDefault();
+                return;
+            }
+            const body = target.closest('.tr-dialog__body');
+            if (!body) {
+                event.preventDefault();
+                return;
+            }
+            const canScroll = body.scrollHeight > body.clientHeight;
+            if (!canScroll) {
+                event.preventDefault();
+                return;
+            }
+            const atTop = body.scrollTop <= 0 && event.deltaY < 0;
+            const atBottom =
+                body.scrollTop + body.clientHeight >= body.scrollHeight - 1 && event.deltaY > 0;
+            if (atTop || atBottom) event.preventDefault();
+        };
+        const onTouchMove = (event: TouchEvent): void => {
+            const target = event.target;
+            if (!(target instanceof Element) || !target.closest('.tr-dialog__body')) {
+                if (event.cancelable) event.preventDefault();
+            }
+        };
+        window.addEventListener('wheel', onWheel, { capture: true, passive: false });
+        window.addEventListener('touchmove', onTouchMove, { capture: true, passive: false });
+
         return () => {
             window.removeEventListener('keydown', onKey);
+            window.removeEventListener('wheel', onWheel, { capture: true });
+            window.removeEventListener('touchmove', onTouchMove, { capture: true });
+            releaseScrollLock();
             previousFocus?.focus?.();
         };
     });
@@ -100,6 +155,7 @@
         display: grid;
         place-items: center;
         padding: 16px;
+        overscroll-behavior: contain;
     }
 
     .tr-overlay__bg {
@@ -127,10 +183,17 @@
     }
 
     .tr-dialog__head {
+        position: relative;
         display: flex;
         align-items: flex-start;
         gap: 12px;
-        padding: 17px 14px 10px 19px;
+        padding: 17px 42px 10px 19px;
+    }
+
+    .tr-dialog__head :global(.tr-icon-btn) {
+        position: absolute;
+        top: 8px;
+        right: 8px;
     }
 
     .tr-dialog__heading {
@@ -156,6 +219,7 @@
     .tr-dialog__body {
         min-height: 0;
         overflow: auto;
+        overscroll-behavior: contain;
         padding: 4px 19px 18px;
         color: var(--tr-ink-2);
         font-size: 13.5px;

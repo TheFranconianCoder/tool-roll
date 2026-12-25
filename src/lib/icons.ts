@@ -1,6 +1,9 @@
 export const icons = {
     search: '<circle cx="10.56" cy="10.56" r="6.72"/><path d="m15.3 15.3 4.2 4.2"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    minimize: '<path d="M5 12h14"/>',
+    maximize: '<rect x="5" y="5" width="14" height="14" rx="1.5"/>',
+    restore: '<rect x="4.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M8.5 8.5V6.5A1.5 1.5 0 0 1 10 5h8A1.5 1.5 0 0 1 19.5 6.5v8a1.5 1.5 0 0 1-1.5 1.5h-2"/>',
     check: '<path d="m5 12 4.5 4.5L19 7"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7h.01"/>',
     warning: '<path d="M12 4 3.5 19h17z"/><path d="M12 9v4"/><path d="M12 16h.01"/>',
@@ -17,6 +20,7 @@ export const icons = {
         '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2-1.2L14.2 3h-4.4l-.4 2.6a7 7 0 0 0-2 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2 1.2l.4 2.6h4.4l.4-2.6a7 7 0 0 0 2-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     moon: '<path d="M20 15.2A8.5 8.5 0 0 1 8.8 4a8.5 8.5 0 1 0 11.2 11.2Z"/>',
+    auto: '<circle cx="12" cy="12" r="8.6"/><path d="M12 3.4a8.6 8.6 0 0 0 0 17.2Z" fill="currentColor" stroke="none"/>',
     monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
     folder: '<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
     file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/>',
@@ -58,6 +62,8 @@ export const icons = {
     book: '<path d="M4.8 4.2H15a2.4 2.4 0 0 1 2.4 2.4v13.2H7.2a2.4 2.4 0 0 1-2.4-2.4Z"/><path d="M4.8 17.4a2.4 2.4 0 0 1 2.4-2.4h10.2"/>',
     'panel-left':
         '<rect x="4.2" y="4.8" width="15.6" height="14.4" rx="0.6"/><path d="M9.6 4.8v14.4"/>',
+    'panel-left-filled':
+        '<rect x="4.2" y="4.8" width="15.6" height="14.4" rx="1"/><rect x="4.8" y="5.4" width="4.2" height="13.2" rx="0.4" fill="currentColor" stroke="none"/><path d="M9.6 4.8v14.4"/>',
     edit: '<path d="M4.8 19.8h4.2L19.2 9.6a2.52 2.52 0 0 0-3.6-3.6L5.4 16.2Z"/><path d="m13.8 7.8 3.6 3.6"/>',
     eye: '<path d="M2.4 12s3.6-6.24 9.6-6.24S21.6 12 21.6 12s-3.6 6.24-9.6 6.24S2.4 12 2.4 12Z"/><circle cx="12" cy="12" r="2.64"/>',
     link: '<path d="m9.84 14.16 4.32-4.32"/><path d="M9 7.2 11.16 5a3.36 3.36 0 0 1 4.8 4.8L13.8 12"/><path d="m15 16.8-2.16 2.16a3.36 3.36 0 0 1-4.8-4.8L10.2 12"/>',

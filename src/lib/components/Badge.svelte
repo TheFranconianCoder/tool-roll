@@ -4,7 +4,17 @@
     import type { BadgeTone } from '../types';
 
     interface Props {
+        /**
+         * Semantic meaning, never decoration: neutral = plain classification;
+         * info = managed by an integration; success = healthy/complete;
+         * warning = degraded/incomplete; danger = error or missing requirement;
+         * accent = pending action or transition.
+         */
         tone?: BadgeTone;
+        /**
+         * Use the monospace face only for literal technical identifiers or versions
+         * (preserves case). Human-readable status/classification labels stay sans.
+         */
         mono?: boolean;
         children: Snippet;
     }
@@ -26,9 +36,9 @@
         background: var(--tr-bg-muted);
         color: var(--tr-muted);
         font-family: inherit;
-        font-size: 10.5px;
-        font-weight: 650;
-        letter-spacing: 0.04em;
+        font-size: 10px;
+        font-weight: 550;
+        letter-spacing: 0.035em;
         line-height: 1;
         text-align: center;
         text-transform: uppercase;
@@ -71,7 +81,8 @@
 
     .tr-badge--mono {
         font-family: var(--tr-font-mono);
-        font-size: 9.5px;
-        letter-spacing: 0.02em;
+        font-size: 10.5px;
+        letter-spacing: 0.01em;
+        text-transform: none;
     }
 </style>

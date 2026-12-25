@@ -142,11 +142,18 @@
     }
 
     .tr-drawer__head {
+        position: relative;
         display: flex;
         align-items: flex-start;
         gap: 12px;
-        padding: 18px 14px 12px 20px;
+        padding: 18px 42px 12px 20px;
         border-bottom: 1px solid var(--tr-line);
+    }
+
+    .tr-drawer__head :global(.tr-icon-btn) {
+        position: absolute;
+        top: 8px;
+        right: 8px;
     }
 
     .tr-drawer__heading {

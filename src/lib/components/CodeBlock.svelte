@@ -60,7 +60,7 @@
             </button>
         </div>
     {/if}
-    <pre class="tr-code__pre"><code class="tr-mono">{#if highlight && rendered}{@html rendered}{:else}{code}{/if}</code></pre>
+    <pre class="tr-code__pre tr-selectable"><code class="tr-mono">{#if highlight && rendered}{@html rendered}{:else}{code}{/if}</code></pre>
 </div>
 
 <style>

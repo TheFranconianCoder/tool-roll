@@ -1,8 +1,6 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
 
-    import Spinner from './Spinner.svelte';
-
     import type { ButtonSize, ButtonVariant } from '../types';
 
     interface Props {
@@ -45,16 +43,24 @@
     {title}
     {onclick}
 >
+    <span class={`tr-btn__content ${loading ? 'is-busy' : ''}`}>
+        {#if icon}
+            <span class="tr-btn__icon">{@render icon()}</span>
+        {/if}
+        {#if children}{@render children()}{/if}
+    </span>
     {#if loading}
-        <Spinner size={size === 'lg' ? 16 : size === 'sm' ? 13 : 14} label="Working" />
-    {:else if icon}
-        <span class="tr-btn__icon">{@render icon()}</span>
+        <span class="tr-btn__spinner" role="status" aria-label="Working">
+            <span class="tr-btn__dot"></span>
+            <span class="tr-btn__dot"></span>
+            <span class="tr-btn__dot"></span>
+        </span>
     {/if}
-    {#if children}{@render children()}{/if}
 </button>
 
 <style>
     .tr-btn {
+        position: relative;
         box-sizing: border-box;
         display: inline-flex;
         align-items: center;
@@ -155,6 +161,67 @@
         width: 100%;
     }
 
+    .tr-btn__content {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    /* Keep the original label/icon in flow for exact sizing while busy. */
+    .tr-btn__content.is-busy {
+        opacity: 0;
+    }
+
+    .tr-btn__spinner {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        pointer-events: none;
+    }
+
+    .tr-btn--sm {
+        --tr-btn-dot-size: 3px;
+    }
+
+    .tr-btn--lg {
+        --tr-btn-dot-size: 4.5px;
+    }
+
+    .tr-btn__dot {
+        width: var(--tr-btn-dot-size, 4px);
+        height: var(--tr-btn-dot-size, 4px);
+        border-radius: 50%;
+        background: currentColor;
+        animation: tr-btn-dot 0.9s var(--tr-ease) infinite;
+    }
+
+    .tr-btn__dot:nth-child(2) {
+        animation-delay: 0.15s;
+    }
+
+    .tr-btn__dot:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+
+    @keyframes tr-btn-dot {
+        0%,
+        80%,
+        100% {
+            opacity: 0.25;
+            transform: scale(0.8);
+        }
+
+        40% {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
     .tr-btn__icon {
         display: inline-flex;
         align-items: center;
@@ -162,4 +229,10 @@
         flex: none;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+        .tr-btn__dot {
+            animation: none;
+            opacity: 0.7;
+        }
+    }
 </style>

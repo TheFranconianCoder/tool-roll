@@ -11,7 +11,7 @@
     let { message, time, level = 'info', source }: Props = $props();
 </script>
 
-<div class={`tr-logline is-${level} tr-mono`}>
+<div class={`tr-logline is-${level} tr-mono tr-selectable`}>
     {#if time}<span class="tr-logline__time">{time}</span>{/if}
     <span class="tr-logline__level">{level.toUpperCase()}</span>
     {#if source}<span class="tr-logline__source">{source}</span>{/if}

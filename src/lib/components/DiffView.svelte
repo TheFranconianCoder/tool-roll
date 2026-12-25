@@ -30,7 +30,7 @@
     }
 </script>
 
-<div class="tr-diff tr-mono" role="region" aria-label="Diff">
+<div class="tr-diff tr-mono tr-selectable" role="region" aria-label="Diff">
     {#each lines as line, index (index)}
         <div class={`tr-diff__line is-${line.kind}`}>
             {#if showLineNumbers}

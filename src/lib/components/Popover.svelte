@@ -36,6 +36,14 @@
     }: Props = $props();
 
     let position = $state<LayerPosition | null>(null);
+    let panel: HTMLDivElement | undefined = $state();
+    let measuredHeight: number | undefined;
+
+    function measureContentHeight(): number | undefined {
+        if (!panel) return undefined;
+        const child = panel.firstElementChild;
+        return Math.max(panel.scrollHeight, child?.scrollHeight ?? 0);
+    }
 
     function update(): void {
         if (!anchor) return;
@@ -45,6 +53,7 @@
             width,
             minWidth,
             maxHeight,
+            contentHeight: measuredHeight,
             gap,
         });
     }
@@ -52,6 +61,7 @@
     $effect(() => {
         if (!open) {
             position = null;
+            measuredHeight = undefined;
             return;
         }
         void tick().then(update);
@@ -63,10 +73,27 @@
             window.removeEventListener('scroll', onViewport, true);
         };
     });
+
+    $effect(() => {
+        if (!open || !panel) return;
+        measuredHeight = measureContentHeight();
+        update();
+        const observer = new ResizeObserver(() => {
+            const next = measureContentHeight();
+            if (next !== undefined && next !== measuredHeight) {
+                measuredHeight = next;
+                update();
+            }
+        });
+        observer.observe(panel);
+        if (panel.firstElementChild) observer.observe(panel.firstElementChild);
+        return () => observer.disconnect();
+    });
 </script>
 
 {#if open && position}
     <div
+        bind:this={panel}
         {id}
         class={`tr-popover ${className}`}
         {role}

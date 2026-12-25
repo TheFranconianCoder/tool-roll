@@ -139,7 +139,7 @@ the first paint.
 
 ## Components
 
-- **Layout & navigation:** `AppLayout`, `PageHeader`, `Breadcrumb`, `Toolbar`, `SidebarNav`, `Tabs`,
+- **Layout & navigation:** `AppLayout`, `BottomNav`, `PageHeader`, `Breadcrumb`, `Toolbar`, `SidebarNav`, `Tabs`,
   `Accordion`, `Pagination`, `Separator`
 - **Actions & indicators:** `Button`, `IconButton`, `Toggle`, `Tooltip`, `Shortcut`, `Kbd`, `Spinner`,
   `Lamp`, `Badge`, `Chip`, `Icon`
@@ -154,20 +154,78 @@ the first paint.
 
 Some components carry behavior worth knowing:
 
-- `AppLayout` takes `sidebar` and `topbar` snippets around the rounded main surface. Its top bar
-  becomes the draggable OS title bar under `window-controls-overlay`, reserving `env(titlebar-area-*)`
-  and marking buttons and fields as `no-drag`.
+- Theme presets: `applyThemePreset('studio' | 'windows' | 'macos' | 'linux' | 'fjord' | 'moss' | 'sakura' | 'ultraviolet' | 'citron')` sets `data-theme-preset` on the root (or a custom container) and `themePresets` lists names and descriptions. `studio` is the default warm-paper/graphite/signal-orange studio look; `windows`, `macos` and `linux` cover familiar native-desktop neutrals, and the remaining presets add expressive colour variants; every preset ships light and dark tokens and works inside nested previews. The demo `Themes` section shows all variants and lets you select one live.
+- App text is not selectable by default (`user-select: none` on the root body) so desktop-like UIs do not highlight labels during drags. Inputs, textareas, selects, `contenteditable` regions, `.tr-selectable`, plus `CodeBlock`, `DiffView` and `LogLine` explicitly opt back into text selection. Add the `tr-selectable` class to any copyable region.
+- `Button` keeps its exact layout while `loading`: the label and icon stay in flow (visually hidden) and three centered pulsing activity dots overlay them, so size and position never shift. Callers must not swap the label for a busy string (for example "Syncing…"); keep the normal label stable and let the overlay show progress.
+- All form controls (Input, Textarea, SearchInput, Select, Combobox, MultiSelect, DatePicker) use the same `13px` base text size, matching buttons and tabs; `mono` on Input/Textarea only switches the font family to Fira Code without shrinking it. Compact selects remain `12px`. Fira Code's x-height matches Inter at the same px (caps are about 4% lower), so inputs stay `13px`; only mono `Badge` text sits at `10.5px` against `10px` sans uppercase to optically equalize cap/digit height. `.tr-mono` inherits context size, so small annotations should use their metadata size rather than body text.
+- `PageHeader` is the standard main-area header: compact title, optional orange eyebrow, meta and actions; title and actions stay fixed at their final top position while content scrolls underneath. `description` is exposed through an info button left of the actions instead of visible prose. Local page actions stay inside its `actions` snippet. The `.tr-sticky-fade` utility masks the sticky background upward from its bottom edge only while `.is-stuck` is active; `stickyFade` toggles it only while the element is pinned at its sticky line, so the fade disappears as soon as the header is pushed away by following content (`PageHeader`, `SectionList`, `SidebarNav` titles).
+
+- `AppLayout` takes `sidebar` and `topbar` snippets around the rounded main surface; the brand row
+  stays fixed while only the sidebar content scrolls. The top bar is
+  mandatory, becomes the draggable OS title bar under `window-controls-overlay` (reserving
+  `env(titlebar-area-*)` and marking buttons and fields as `no-drag`), and always shows right-aligned
+  Sidebar, Settings and Theme icon buttons, followed by an optional `profile` snippet at the far right of app actions (before Wails window controls). Sidebar switches between the outlined and filled panel
+  icon without accent color; Settings calls `onsettings`; Theme cycles `auto → light → dark` with
+  Thought Keeper's half-circle auto glyph and defaults to system `auto`. The brand header is
+  configured with `brandIcon`, `brandName` and `brandSubline`; it is also a draggable window
+  titlebar region in Wails and maximizes on double-click when `onmaximize` is wired, and its static
+  icon keeps the same position and size, and the collapsed rail (`collapsible`, bindable `collapsed`, optional `persistKey` for `localStorage` persistence, default width
+  `50px` plus the 4px frame gap) is sized to center it beneath the topbar. `SidebarNav` stays usable
+  while collapsed by rendering each entry as its icon or a first-letter placeholder; hovering or
+  focusing an entry shows its label as a flyout to the right. A positive count becomes a small accent
+  marker dot on the icon in collapsed mode, while the flyout keeps the numeric value. Any layout instance measures its own box with `ResizeObserver`, so embedded previews respond too.
+  Between `mobileBreakpoint` (`640px`) and `narrowBreakpoint` (`960px`) the sidebar is forced into its
+  fixed collapsed rail. At or below `mobileBreakpoint`, with `navItems` / `activeNav` / `onnavselect`
+  supplied, the sidebar is hidden, the full-size brand moves into the top bar (collapsing to the icon
+  when a `topbar` snippet adds content), and `BottomNav` sits outside the rounded frame on the outer
+  shell without a separator and with up to 8 icon-only items. More than 8 items show 7
+  plus an overflow context menu that adopts the active hidden item's icon and highlighting; clicking it
+  opens the remaining labeled items above the bar. Without `navItems`, narrow layouts keep the collapsed
+  rail fallback.
+  For Wails apps, the topbar also acts as a custom frameless titlebar: pass `windowControls`,
+  `maximized`, `onminimize`, `onmaximize` and `onclose`; the topbar sets `--wails-draggable: drag`
+  while buttons opt out with `no-drag`. Linux frameless windows keep 16px rounded corners (matching the main surface) with a 1px border when
+  normal and toggle to square without border via `.wails-frameless-maximised` when maximized or fullscreen. The demo
+  catalog uses matching sidebar icons, with a `grid` icon for Overview. `AppLayout` renders the scroll-to-top FAB
+  once the main surface scrolls past 160px (disable with `scrollToTop={false}`).
+- Never use native browser alerts or dialogs (`window.alert`, `window.confirm`, `window.prompt`); use `ConfirmDialog`, `Dialog`, `Alert` or `toast` from Tool Roll.
 - Anchored surfaces (`Popover`, `SelectMenu`, `Combobox`, `MultiSelect`, `DatePicker`, `ActionMenu`)
   share `computeLayerPosition` from `floating.ts`, so they flip above or below the anchor and escape
-  overflow clipping inside dialogs and drawers.
-- `Tooltip` is a fixed viewport-aware layer with an arrow corner (`--tr-tooltip-arrow-x`). It never
-  uses native browser `title` attributes.
+  overflow clipping inside dialogs and drawers. They measure the rendered content height (capped by `maxHeight`), stay below whenever that actual height fits, and otherwise choose the side with more viewport space.
+- `RangeSlider` supports both one handle (`bind:value`) and a two-handle min/max range by also binding
+  `end` (`bind:value={start} bind:end={finish}`). Handles clamp to the bounds and cannot cross.
+- `Tooltip` is a compact, arrowless fixed viewport-aware layer with a subtle shadow. It never uses
+  native browser `title` attributes.
 - `SectionList` renders generated sections with sticky headings and an item-count badge; rows are
   supplied with the generic `row` snippet. `VirtualList` renders windowed fixed-height rows for long
   collections.
 - `CodeBlock` highlights with Shiki and a CSS-variable theme mapped to the Tool Roll syntax tokens.
   `highlightCode` is exported as an async helper; every token is HTML-escaped and `+` / `-` operators
   keep `geometricPrecision` spans.
+
+### Badge and Chip semantics
+
+`Badge` and `Chip` are read-only metadata indicators; `Chip` additionally supports interactive filtering
+(`onclick`, `selected`) and counts. Reserve badges for state or classification attached to an entity
+(a row, card, header, or footer value), not for raw values that read better as `tr-mono` text.
+
+Tone carries fixed meaning, never decoration:
+
+| Tone | Meaning | Examples |
+| --- | --- | --- |
+| `neutral` | Plain classification or optional absence without judgment | mode, active, local config, not installed (optional) |
+| `info` | Managed or provided by an integration | mise managed, Portier, `mise:<tool>` |
+| `success` | Verified healthy, complete, or available | running, installed, up to date |
+| `warning` | Degraded or incomplete, but not failing | daemon not reachable, requested tool missing, file not created yet |
+| `danger` | Error, failure, or missing required prerequisite | failed, parse error, mise missing |
+| `accent` | Pending user action, unsaved change, or transition | update available, unsaved changes, new manifest, starting/stopping |
+
+Typography: human-readable status and classification labels use the default sans face (uppercase).
+Set `mono` only for literal machine data such as versions, identifiers, or tool references (`v0.1.0`,
+`mise:node`); mono badges preserve case and must not be used for prose. Keep versions and status
+separate: render a status badge (`Running`, `Installed`) plus the version as `tr-mono` text instead
+of mixing both in a single badge. When an entity has both, ownership/integration badges (`info`) come
+before its status badge.
 
 All components are exported from `tool-roll` alongside their TypeScript prop types. `icons` and
 `IconName` are exported from the typed inline icon set.

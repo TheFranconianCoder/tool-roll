@@ -14,6 +14,8 @@ export interface LayerOptions {
     gap?: number;
     margin?: number;
     maxHeight?: number;
+    /** Measured natural height of the layer, used to prefer below when it actually fits. */
+    contentHeight?: number;
     viewportWidth?: number;
     viewportHeight?: number;
 }
@@ -43,7 +45,17 @@ export function computeLayerPosition(anchor: DOMRect, options: LayerOptions = {}
 
     const spaceBelow = vh - anchor.bottom - gap - margin;
     const spaceAbove = anchor.top - gap - margin;
-    const placement: 'top' | 'bottom' = spaceBelow >= 180 || spaceBelow >= spaceAbove ? 'bottom' : 'top';
+    const preferredHeight = Math.max(
+        80,
+        Math.min(maxHeightOption, options.contentHeight ?? maxHeightOption)
+    );
+    const fitsBelow = spaceBelow >= preferredHeight;
+    const fitsAbove = spaceAbove >= preferredHeight;
+    const placement: 'top' | 'bottom' = fitsBelow
+        ? 'bottom'
+        : fitsAbove || spaceAbove > spaceBelow
+          ? 'top'
+          : 'bottom';
     const available = Math.max(80, placement === 'bottom' ? spaceBelow : spaceAbove);
 
     return {

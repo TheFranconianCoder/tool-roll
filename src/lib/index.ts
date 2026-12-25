@@ -5,6 +5,7 @@ export { default as AppLayout } from './components/AppLayout.svelte';
 export { default as Avatar } from './components/Avatar.svelte';
 export { default as Badge } from './components/Badge.svelte';
 export { default as Breadcrumb } from './components/Breadcrumb.svelte';
+export { default as BottomNav } from './components/BottomNav.svelte';
 export { default as Button } from './components/Button.svelte';
 export { default as Calendar } from './components/Calendar.svelte';
 export { default as Card } from './components/Card.svelte';
@@ -61,7 +62,17 @@ export { default as VirtualList } from './components/VirtualList.svelte';
 export { computeLayerPosition, type LayerOptions, type LayerPosition } from './floating';
 export { icons, type IconName } from './icons';
 export { highlightCode, type SyntaxLanguage } from './syntax';
-export { applyTheme, type ThemeMode } from './theme';
+export {
+    applyTheme,
+    applyThemePreset,
+    nextTheme,
+    themeIcon,
+    themeLabel,
+    themePresets,
+    type ThemeMode,
+    type ThemePreset,
+    type ThemePresetInfo,
+} from './theme';
 export { trackWindowControls } from './windowControls';
 export {
     clearToasts,
