@@ -363,8 +363,8 @@
             onselect={onnavselect}
         />
     {/if}
-    {#if scrollToTop && showScrollToTop}
-        <div class="tr-app-layout__scroll-top">
+    {#if scrollToTop}
+        <div class={`tr-app-layout__scroll-top ${showScrollToTop ? 'is-visible' : ''}`}>
             <Tooltip text="Scroll to top" placement="top">
                 <IconButton
                     icon="arrow-up"
@@ -696,13 +696,36 @@
         right: 28px;
         bottom: 28px;
         z-index: 40;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(8px);
+        transition:
+            opacity 0.2s var(--tr-ease),
+            transform 0.2s var(--tr-ease),
+            visibility 0.2s var(--tr-ease);
+    }
+
+    .tr-app-layout__scroll-top.is-visible {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0);
     }
 
     .tr-app-layout__scroll-top :global(.tr-icon-btn) {
         width: 32px;
         height: 32px;
-        background: var(--tr-bg-elevated);
-        box-shadow: var(--tr-shadow-2);
+        border-color: var(--tr-line-strong);
+        border-radius: 50%;
+        background: var(--tr-bg);
+        color: var(--tr-ink-2);
+        box-shadow: none;
+    }
+
+    .tr-app-layout__scroll-top :global(.tr-icon-btn:hover:not(:disabled)) {
+        border-color: var(--tr-accent);
+        color: var(--tr-accent);
     }
 
     .tr-app-layout--mobile-nav .tr-app-layout__scroll-top {
@@ -711,7 +734,8 @@
 
 
     @media (prefers-reduced-motion: reduce) {
-        .tr-app-layout--has-sidebar {
+        .tr-app-layout--has-sidebar,
+        .tr-app-layout__scroll-top {
             transition: none;
         }
     }
