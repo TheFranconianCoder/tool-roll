@@ -734,7 +734,7 @@ export function completeRoutine(routine: Routine): boolean {
             <div class="demo-sidebar__foot tr-sidebar-footer">
                 <div class="demo-sidebar__foot-row">
                     <span>Tool Roll</span>
-                    <span class="tr-mono">v0.2.1</span>
+                    <span class="tr-mono">v0.2.2</span>
                 </div>
                 <div class="demo-sidebar__foot-row">
                     <span>Theme</span>
@@ -915,7 +915,7 @@ export function completeRoutine(routine: Routine): boolean {
                                 <Badge tone="success">Synced</Badge>
                                 <Badge tone="warning">Scheduled</Badge>
                                 <Badge tone="danger">Conflict</Badge>
-                                <Badge tone="info" mono>v0.2.1</Badge>
+                                <Badge tone="info" mono>v0.2.2</Badge>
                             </div>
                             <div class="demo-row">
                                 <Chip>Neutral</Chip>
