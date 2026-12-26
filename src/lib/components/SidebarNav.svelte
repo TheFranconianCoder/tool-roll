@@ -162,7 +162,7 @@
 
     .tr-sidebar-nav__item:focus-visible {
         outline: 2px solid var(--tr-accent);
-        outline-offset: 1px;
+        outline-offset: -2px;
     }
 
     .tr-sidebar-nav__item:disabled,
