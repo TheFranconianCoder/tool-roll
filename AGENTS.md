@@ -14,7 +14,8 @@
 | ------------- | ------------------------------------------------ |
 | `pnpm install`| Install workspace dependencies                   |
 | `pnpm dev`    | Start the demo app with Vite                    |
-| `pnpm check`  | Run svelte-check for library and demo            |
+| `pnpm lint`   | Lint Svelte, TypeScript and accessibility diagnostics; fails on warnings |
+| `pnpm check`  | Alias for `pnpm lint`                            |
 | `pnpm build`  | Build the library package and the demo app       |
 | `pnpm build:lib` | Build `dist/` locally with `svelte-package` (ignored, not published) |
 | `pnpm preview`| Serve the production demo build                  |

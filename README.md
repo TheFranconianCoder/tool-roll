@@ -84,7 +84,8 @@ deployed to GitHub Pages at [thefranconiancoder.github.io/tool-roll](https://the
 | Command | Purpose |
 | --- | --- |
 | `pnpm dev` | Start the demo app with Vite |
-| `pnpm check` | Run `svelte-check` for the library and the demo |
+| `pnpm lint` | Lint Svelte, TypeScript and accessibility diagnostics for the library and the demo; fails on warnings |
+| `pnpm check` | Alias for `pnpm lint` |
 | `pnpm build` | Build the library package with `svelte-package` and the demo with Vite |
 | `pnpm build:lib` | Build `dist/` locally with `svelte-package` (ignored, not published) |
 | `pnpm preview` | Serve the production demo build |

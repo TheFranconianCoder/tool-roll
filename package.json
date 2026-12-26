@@ -41,7 +41,8 @@
         "build": "pnpm build:lib && pnpm --dir demo build",
         "build:lib": "svelte-package -i src/lib -o dist",
         "preview": "pnpm --dir demo preview",
-        "check": "svelte-check --tsconfig ./tsconfig.json && pnpm --dir demo check"
+        "lint": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && pnpm --dir demo lint",
+        "check": "pnpm lint"
     },
     "peerDependencies": {
         "svelte": "^5.0.0"
