@@ -1257,10 +1257,6 @@ html.tr-scroll-lock body {
     overflow: hidden !important;
 }
 
-html.tr-scroll-lock .tr-app-layout__main,
-html.tr-scroll-lock .tr-app-layout__sidebar-content {
-    overflow-y: hidden !important;
-}
 
 .tr-sr-only {
     position: absolute;
