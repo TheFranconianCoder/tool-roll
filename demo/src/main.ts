@@ -1,6 +1,3 @@
-import '@fontsource-variable/inter';
-import '@fontsource/fira-code/latin-400.css';
-import '@fontsource/fira-code/latin-600.css';
 import 'tool-roll/style.css';
 import './app.css';
 

@@ -252,8 +252,10 @@ The key values derive from the studio palette:
 - `AppLayout` surfaces: sidebar and shell use `--tr-bg-sidebar`, the rounded main panel uses
   `--tr-bg`, and cards use `--tr-bg-elevated`
 
-`tool-roll.css` applies `--tr-font-sans` to `body` and theme containers, so hosts get the library font
-family when they import the stylesheet. Syntax highlighting uses the `--tr-syn-*` token family.
+`tool-roll.css` loads Inter Variable and Fira Code (latin 400 and 600) from its bundled
+`@fontsource` dependencies and applies `--tr-font-sans` to `body` and theme containers, so hosts
+get the complete typography stack by importing the stylesheet without separate font packages or
+imports. Syntax highlighting uses the `--tr-syn-*` token family.
 
 ---
 
@@ -278,4 +280,5 @@ Working agreements are in [`AGENTS.md`](AGENTS.md). The short version:
 
 ## License
 
-MPL-2.0. See [`LICENSE`](LICENSE).
+MPL-2.0. See [`LICENSE`](LICENSE). Bundled Inter and Fira Code fonts remain under SIL OFL 1.1 via
+their `@fontsource` packages.
