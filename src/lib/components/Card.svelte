@@ -95,6 +95,11 @@
     }
 
     .tr-card__body {
+        --tr-stat-padding: 9px 11px;
+        --tr-stat-border-width: 0px;
+        --tr-stat-border-color: transparent;
+        --tr-stat-radius: var(--tr-radius-sm);
+        --tr-stat-bg: var(--tr-bg-muted);
         padding: 14px;
     }
 

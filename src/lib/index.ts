@@ -49,6 +49,8 @@ export { default as SidebarNav } from './components/SidebarNav.svelte';
 export { default as Skeleton } from './components/Skeleton.svelte';
 export { default as Spinner } from './components/Spinner.svelte';
 export { default as Stat } from './components/Stat.svelte';
+export { default as StatGrid } from './components/StatGrid.svelte';
+export { default as StatusTile } from './components/StatusTile.svelte';
 export { default as Switch } from './components/Switch.svelte';
 export { default as Table } from './components/Table.svelte';
 export { default as Tabs } from './components/Tabs.svelte';
@@ -102,6 +104,7 @@ export type {
     RadioOption,
     SectionListSection,
     SegmentOption,
+    StatLabelPosition,
     SelectMenuOption,
     SelectOption,
     TableColumn,

@@ -53,6 +53,8 @@ export interface TimelineItem {
 
 export type ProgressTone = 'accent' | 'success' | 'warning' | 'danger';
 
+export type StatLabelPosition = 'above' | 'below';
+
 export interface TableColumn {
     key: string;
     label: string;

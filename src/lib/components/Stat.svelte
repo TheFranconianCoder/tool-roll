@@ -1,17 +1,32 @@
 <script lang="ts">
+    import type { StatLabelPosition } from '../types';
+
     interface Props {
         label: string;
         value: string;
         hint?: string;
         mono?: boolean;
+        /** `above` is the default label-first stat; `below` puts the value first. */
+        labelPosition?: StatLabelPosition;
     }
 
-    let { label, value, hint, mono = false }: Props = $props();
+    let {
+        label,
+        value,
+        hint,
+        mono = false,
+        labelPosition = 'above',
+    }: Props = $props();
 </script>
 
-<div class="tr-stat">
-    <span class="tr-stat__label">{label}</span>
+<div class={`tr-stat tr-stat--${labelPosition}`}>
+    {#if labelPosition === 'above'}
+        <span class="tr-stat__label">{label}</span>
+    {/if}
     <span class={`tr-stat__value ${mono ? 'tr-mono' : ''}`}>{value}</span>
+    {#if labelPosition === 'below'}
+        <span class="tr-stat__label">{label}</span>
+    {/if}
     {#if hint}<span class="tr-stat__hint">{hint}</span>{/if}
 </div>
 
@@ -21,10 +36,16 @@
         flex-direction: column;
         gap: 2px;
         min-width: 0;
-        padding: 10px 12px;
-        border: 1px solid var(--tr-line);
-        border-radius: var(--tr-radius);
-        background: var(--tr-bg-elevated);
+        /* Card bodies override these tokens; AppLayout resets them at the app boundary. */
+        padding: var(--tr-stat-padding, 10px 12px);
+        border: var(--tr-stat-border-width, 1px) solid
+            var(--tr-stat-border-color, var(--tr-line));
+        border-radius: var(--tr-stat-radius, var(--tr-radius));
+        background: var(--tr-stat-bg, var(--tr-bg-elevated));
+    }
+
+    .tr-stat--below {
+        gap: 4px;
     }
 
     .tr-stat__label {

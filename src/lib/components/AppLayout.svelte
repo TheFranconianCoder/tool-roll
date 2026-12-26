@@ -392,6 +392,12 @@
         color: var(--tr-ink);
         --tr-app-topbar-height: 38px;
         --tr-app-frame-padding: 4px;
+        /* Reset Card metric tokens at the app boundary (embedded previews). */
+        --tr-stat-padding: 10px 12px;
+        --tr-stat-border-width: 1px;
+        --tr-stat-border-color: var(--tr-line);
+        --tr-stat-radius: var(--tr-radius);
+        --tr-stat-bg: var(--tr-bg-elevated);
     }
 
     .tr-app-layout--has-sidebar {

@@ -22,7 +22,7 @@ about routines, logs, Git or vaults. It owns the visual and interaction vocabula
 warm paper surfaces in light mode, deep graphite in dark mode, one functional signal-orange accent,
 compact controls and monospaced system data.
 
-> **Status:** **v0.2.3 — foundational layer.** 60 components, a typed set of 69 icons, light / dark /
+> **Status:** **v0.2.3 — foundational layer.** 63 components, a typed set of 69 icons, light / dark /
 > auto theme tokens, a runnable demo catalog, a framed `AppLayout` with a custom title bar and a
 > Shiki-powered `CodeBlock`. Svelte is the only peer dependency; the library imports no Wails,
 > Capacitor, Syncraft or application-specific runtime.
@@ -146,7 +146,7 @@ the first paint.
 - **Forms:** `FormField`, `Fieldset`, `Input`, `Textarea`, `SearchInput`, `Select`, `SelectMenu`,
   `Combobox`, `MultiSelect`, `Checkbox`, `Switch`, `Segmented`, `RadioGroup`, `RangeSlider`, `Calendar`,
   `DatePicker`
-- **Containers & data:** `Card`, `Stat`, `ProgressBar`, `Table`, `ListRow`, `KeyValueList`, `SectionList`,
+- **Containers & data:** `Card`, `Stat`, `StatGrid`, `StatusTile`, `ProgressBar`, `Table`, `ListRow`, `KeyValueList`, `SectionList`,
   `VirtualList`, `Timeline`, `Avatar`, `CodeBlock`, `DiffView`, `LogLine`
 - **Overlays & feedback:** `Popover`, `ActionMenu`, `Dialog`, `ConfirmDialog`, `Drawer`, `CommandPalette`,
   `ToastHost`, `Alert`, `EmptyState`, `Skeleton`, `LoadingBlock`, plus the `toast`, `toasts`,
@@ -189,6 +189,7 @@ Some components carry behavior worth knowing:
   catalog uses matching sidebar icons, with a `grid` icon for Overview. `AppLayout` renders the scroll-to-top FAB
   once the main surface scrolls past 160px (disable with `scrollToTop={false}`).
 - Never use native browser alerts or dialogs (`window.alert`, `window.confirm`, `window.prompt`); use `ConfirmDialog`, `Dialog`, `Alert` or `toast` from Tool Roll.
+- `Stat` is an outlined elevated tile by default; inside a `Card` it becomes a borderless muted-background tile (`--tr-bg-muted`) filling its grid cell. The Card body sets these shared surface tokens and `AppLayout` resets them at the app boundary so embedded app previews inside a demo card keep the default stat surface. `Stat` supports `labelPosition="below"` for value-first metric tiles. Put `Stat` or `StatusTile` elements in `StatGrid` (for example `columns={4}` or `columns={3}`) to span the full width of a `Card`; 4-column grids collapse to two columns on narrow viewports and 3-column grids collapse to one below 560px. `StatusTile` renders an inline tone dot, count and uppercase label.
 - Anchored surfaces (`Popover`, `SelectMenu`, `Combobox`, `MultiSelect`, `DatePicker`, `ActionMenu`)
   share `computeLayerPosition` from `floating.ts`, so they flip above or below the anchor and escape
   overflow clipping inside dialogs and drawers. They measure the rendered content height (capped by `maxHeight`), stay below whenever that actual height fits, and otherwise choose the side with more viewport space.

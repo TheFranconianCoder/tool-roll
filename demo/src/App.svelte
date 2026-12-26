@@ -11,6 +11,7 @@
         Breadcrumb,
         Button,
         Calendar,
+        Card,
         Checkbox,
         Chip,
         CodeBlock,
@@ -50,6 +51,8 @@
         Skeleton,
         Spinner,
         Stat,
+        StatGrid,
+        StatusTile,
         Switch,
         Table,
         Tabs,
@@ -154,8 +157,8 @@
             id: 'data',
             label: 'Data & indicators',
             icon: 'activity',
-            summary: 'Stats, determinate progress bars and dense tables.',
-            components: ['Stat', 'ProgressBar', 'Table'],
+            summary: 'Stats, status metrics, determinate progress bars and dense tables.',
+            components: ['Stat', 'StatGrid', 'StatusTile', 'ProgressBar', 'Table'],
         },
         {
             id: 'navigation',
@@ -1456,6 +1459,23 @@ export function completeRoutine(routine: Routine): boolean {
 
             <section id="data" class="demo-section" hidden={activeSection !== 'data'}>
                 <div class="demo-stack">
+                    <DemoCard title="Metrics in Card" description="Full-width metric rows inside a Card: value-first stats with labels below and status counters.">
+                        <Card title="Status">
+                            <div class="demo-stack">
+                                <StatGrid columns={4}>
+                                    <Stat label="Snapshots" value="857" labelPosition="below" />
+                                    <Stat label="Worktrees" value="32" labelPosition="below" />
+                                    <Stat label="Projects" value="28" labelPosition="below" />
+                                    <Stat label="Last snapshot" value="9m ago" labelPosition="below" />
+                                </StatGrid>
+                                <StatGrid columns={3} ariaLabel="Recorder states">
+                                    <StatusTile label="Watching" value="0" tone="success" />
+                                    <StatusTile label="Polling" value="0" tone="info" />
+                                    <StatusTile label="Idle" value="32" tone="neutral" />
+                                </StatGrid>
+                            </div>
+                        </Card>
+                    </DemoCard>
                     <DemoCard title="Metrics & progress" description="Compact readouts and determinate progress bars.">
                         <div class="demo-stack">
                             <div class="demo-stat-grid">
