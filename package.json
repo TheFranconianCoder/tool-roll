@@ -1,6 +1,6 @@
 {
     "name": "tool-roll",
-    "version": "0.3.1",
+    "version": "0.4.0",
     "description": "Svelte component library for dense, keyboard-first tool UIs.",
     "license": "MPL-2.0",
     "author": "The Franconian Coder",
