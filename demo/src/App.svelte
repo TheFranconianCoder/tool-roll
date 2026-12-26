@@ -1595,7 +1595,7 @@ export function completeRoutine(routine: Routine): boolean {
             </section>
 
             <section id="overlays" class="demo-section" hidden={activeSection !== 'overlays'}>
-                <DemoCard title="Overlay primitives" description="All overlays close on Escape and restore focus to the trigger.">
+                <DemoCard title="Overlay primitives" description="All overlays close on Escape and release focus instead of refocusing the trigger.">
                     <div class="demo-grid">
                         <div class="demo-stack">
                             <p class="demo-kicker">Dialog</p>

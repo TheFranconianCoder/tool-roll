@@ -22,6 +22,7 @@
     import { tick, type Snippet } from 'svelte';
 
     import IconButton from './IconButton.svelte';
+    import { dismissTooltips } from '../tooltipEvents';
 
     interface Props {
         open: boolean;
@@ -44,11 +45,10 @@
     }: Props = $props();
 
     let panel: HTMLDivElement | undefined = $state();
-    let previousFocus: HTMLElement | null = null;
 
     $effect(() => {
         if (!open) return;
-        previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        dismissTooltips();
         void tick().then(() => panel?.focus());
 
         const onKey = (event: KeyboardEvent): void => {
@@ -108,11 +108,11 @@
         window.addEventListener('touchmove', onTouchMove, { capture: true, passive: false });
 
         return () => {
+            dismissTooltips();
             window.removeEventListener('keydown', onKey);
             window.removeEventListener('wheel', onWheel, { capture: true });
             window.removeEventListener('touchmove', onTouchMove, { capture: true });
             releaseScrollLock();
-            previousFocus?.focus?.();
         };
     });
 </script>

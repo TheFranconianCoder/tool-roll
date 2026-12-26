@@ -1,6 +1,8 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
 
+    import { onDismissTooltips } from '../tooltipEvents';
+
     interface Props {
         text: string;
         placement?: 'top' | 'bottom';
@@ -50,7 +52,10 @@
         position = { left, top, side };
     }
 
+    let suppressHover = false;
+
     function show(): void {
+        if (!text.trim()) return;
         update();
         visible = true;
     }
@@ -58,6 +63,50 @@
     function hide(): void {
         visible = false;
     }
+
+    function onMouseEnter(): void {
+        if (suppressHover) return;
+        show();
+    }
+
+    function onFocusIn(event: FocusEvent): void {
+        const target = event.target;
+        if (!(target instanceof Element) || !target.matches(':focus-visible')) return;
+        show();
+    }
+
+    function onAnchorPointerMove(): void {
+        if (!suppressHover) return;
+        suppressHover = false;
+        show();
+    }
+
+    // Pointer activation, Escape and overlay open/close dismiss the hint
+    // immediately. Hover stays suppressed until the pointer really moves so a
+    // modal closing under a stationary cursor cannot reveal the trigger hint.
+    $effect(() => {
+        const onKeydown = (event: KeyboardEvent): void => {
+            if (event.key === 'Escape') hide();
+        };
+        const onPointerMove = (): void => {
+            suppressHover = false;
+        };
+        const offDismiss = onDismissTooltips(() => {
+            suppressHover = true;
+            hide();
+        });
+        window.addEventListener('pointerdown', hide, true);
+        window.addEventListener('click', hide, true);
+        window.addEventListener('keydown', onKeydown);
+        window.addEventListener('pointermove', onPointerMove, { passive: true });
+        return () => {
+            offDismiss();
+            window.removeEventListener('pointerdown', hide, true);
+            window.removeEventListener('click', hide, true);
+            window.removeEventListener('keydown', onKeydown);
+            window.removeEventListener('pointermove', onPointerMove);
+        };
+    });
 
     // Portalling the fixed layer to <body> keeps it above the app's own
     // stacking contexts (sticky page headers, top bars, clipped panels).
@@ -86,9 +135,10 @@
     class="tr-tooltip-anchor"
     role="group"
     bind:this={anchor}
-    onmouseenter={show}
+    onmouseenter={onMouseEnter}
     onmouseleave={hide}
-    onfocusin={show}
+    onpointermove={onAnchorPointerMove}
+    onfocusin={onFocusIn}
     onfocusout={hide}
 >
     {@render children()}
