@@ -283,7 +283,7 @@
         position: relative;
         flex: none;
         min-width: 0;
-        height: calc(var(--tr-app-topbar-height, 38px) + env(safe-area-inset-bottom, 0px));
+        height: calc(var(--tr-app-topbar-height, 38px) + 10px + env(safe-area-inset-bottom, 0px));
         padding: 0 6px env(safe-area-inset-bottom, 0px);
         background: var(--tr-bg-sidebar);
     }
