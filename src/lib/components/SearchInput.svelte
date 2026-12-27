@@ -78,8 +78,13 @@
         appearance: none;
     }
 
-    .tr-search__input::-webkit-search-cancel-button {
+    .tr-search__input::-webkit-search-cancel-button,
+    .tr-search__input::-webkit-search-decoration,
+    .tr-search__input::-webkit-search-results-button,
+    .tr-search__input::-webkit-search-results-decoration {
+        -webkit-appearance: none;
         appearance: none;
+        display: none;
     }
 
     .tr-search__clear {
