@@ -8,6 +8,7 @@
         variant?: 'ghost' | 'bordered' | 'danger';
         size?: 'sm' | 'md';
         active?: boolean;
+        loading?: boolean;
         disabled?: boolean;
         onclick?: (event: MouseEvent) => void;
     }
@@ -18,6 +19,7 @@
         variant = 'ghost',
         size = 'md',
         active = false,
+        loading = false,
         disabled = false,
         onclick,
     }: Props = $props();
@@ -28,14 +30,25 @@
     class={`tr-icon-btn tr-icon-btn--${variant} tr-icon-btn--${size} ${active ? 'is-active' : ''}`}
     aria-label={label}
     aria-pressed={active || undefined}
-    {disabled}
+    aria-busy={loading}
+    disabled={disabled || loading}
     {onclick}
 >
-    <Icon name={icon} size={size === 'sm' ? 13 : 16} />
+    <span class={`tr-icon-btn__icon ${loading ? 'is-busy' : ''}`}>
+        <Icon name={icon} size={size === 'sm' ? 13 : 16} />
+    </span>
+    {#if loading}
+        <span class="tr-icon-btn__spinner" role="status" aria-label="Working">
+            <span class="tr-icon-btn__dot"></span>
+            <span class="tr-icon-btn__dot"></span>
+            <span class="tr-icon-btn__dot"></span>
+        </span>
+    {/if}
 </button>
 
 <style>
     .tr-icon-btn {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -58,6 +71,57 @@
     .tr-icon-btn--sm {
         width: 25px;
         height: 25px;
+        --tr-icon-btn-dot-size: 3px;
+    }
+
+    .tr-icon-btn__icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .tr-icon-btn__icon.is-busy {
+        opacity: 0;
+    }
+
+    .tr-icon-btn__spinner {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        pointer-events: none;
+    }
+
+    .tr-icon-btn__dot {
+        width: var(--tr-icon-btn-dot-size, 4px);
+        height: var(--tr-icon-btn-dot-size, 4px);
+        border-radius: 50%;
+        background: currentColor;
+        animation: tr-icon-btn-dot 0.9s var(--tr-ease) infinite;
+    }
+
+    .tr-icon-btn__dot:nth-child(2) {
+        animation-delay: 0.15s;
+    }
+
+    .tr-icon-btn__dot:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+
+    @keyframes tr-icon-btn-dot {
+        0%,
+        80%,
+        100% {
+            opacity: 0.25;
+            transform: scale(0.8);
+        }
+
+        40% {
+            opacity: 1;
+            transform: scale(1);
+        }
     }
 
     .tr-icon-btn:hover:not(:disabled) {
@@ -92,5 +156,12 @@
     .tr-icon-btn:disabled {
         opacity: 0.4;
         cursor: not-allowed;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .tr-icon-btn__dot {
+            animation: none;
+            opacity: 0.7;
+        }
     }
 </style>

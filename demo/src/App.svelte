@@ -901,6 +901,7 @@ export function completeRoutine(routine: Routine): boolean {
                                 </Tooltip>
                                 <IconButton icon="trash" label="Delete" variant="danger" />
                                 <IconButton icon="more" label="More" size="sm" />
+                                <IconButton icon="refresh" label="Refreshing" variant="bordered" loading />
                             </div>
                             <div class="demo-row">
                                 <span class="demo-lamp-item"><Lamp state="ok" label="Up to date" />Up to date</span>
