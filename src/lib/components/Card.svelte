@@ -1,6 +1,8 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
 
+    import Tooltip from './Tooltip.svelte';
+
     interface Props {
         title?: string;
         description?: string;
@@ -20,6 +22,41 @@
         class: className = '',
         children,
     }: Props = $props();
+
+    let descriptionElement: HTMLSpanElement | undefined = $state();
+    let descriptionTruncated = $state(false);
+
+    function syncDescriptionTruncation(): void {
+        const element = descriptionElement;
+        if (!element) {
+            descriptionTruncated = false;
+            return;
+        }
+
+        const truncated = element.scrollWidth > element.clientWidth + 0.5;
+        if (descriptionTruncated !== truncated) descriptionTruncated = truncated;
+    }
+
+    $effect(() => {
+        void description;
+        const element = descriptionElement;
+        if (!element) {
+            descriptionTruncated = false;
+            return;
+        }
+
+        const observer = new ResizeObserver(() => syncDescriptionTruncation());
+        observer.observe(element);
+        const frame = requestAnimationFrame(() => syncDescriptionTruncation());
+        if (typeof document.fonts !== 'undefined') {
+            void document.fonts.ready.then(() => syncDescriptionTruncation());
+        }
+
+        return () => {
+            cancelAnimationFrame(frame);
+            observer.disconnect();
+        };
+    });
 </script>
 
 <section class="tr-card tr-card--{padding} {className}">
@@ -27,7 +64,13 @@
         <header class="tr-card__head">
             <div class="tr-card__heading">
                 {#if title}<h2 class="tr-card__title">{title}</h2>{/if}
-                {#if description}<p class="tr-card__description">{description}</p>{/if}
+                {#if description}
+                    <Tooltip text={descriptionTruncated ? description : ''}>
+                        <span class="tr-card__description" bind:this={descriptionElement}>
+                            {description}
+                        </span>
+                    </Tooltip>
+                {/if}
             </div>
             {#if actions}<div class="tr-card__actions">{@render actions()}</div>{/if}
         </header>
@@ -52,7 +95,7 @@
 
     .tr-card__head {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         justify-content: space-between;
         gap: 12px;
         padding: 12px 14px;
@@ -69,6 +112,7 @@
     }
 
     .tr-card__heading {
+        flex: 1;
         min-width: 0;
     }
 
@@ -80,11 +124,23 @@
         letter-spacing: -0.01em;
     }
 
+    .tr-card__heading :global(.tr-tooltip-anchor) {
+        display: flex;
+        width: 100%;
+        max-width: 100%;
+    }
+
     .tr-card__description {
-        margin: 3px 0 0;
+        display: block;
+        width: 100%;
+        min-width: 0;
+        margin-top: 3px;
         color: var(--tr-muted);
         font-size: 12px;
         line-height: 1.5;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .tr-card__actions {
