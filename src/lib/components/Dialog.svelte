@@ -22,6 +22,7 @@
     import { tick, type Snippet } from 'svelte';
 
     import IconButton from './IconButton.svelte';
+    import { trapModalFocus } from '../focusTrap';
     import { dismissTooltips } from '../tooltipEvents';
 
     interface Props {
@@ -59,19 +60,7 @@
                 return;
             }
             if (event.key !== 'Tab' || !panel) return;
-            const focusable = panel.querySelectorAll<HTMLElement>(
-                'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
-            );
-            if (focusable.length === 0) return;
-            const first = focusable[0];
-            const last = focusable[focusable.length - 1];
-            if (event.shiftKey && document.activeElement === first) {
-                event.preventDefault();
-                last.focus();
-            } else if (!event.shiftKey && document.activeElement === last) {
-                event.preventDefault();
-                first.focus();
-            }
+            trapModalFocus(panel, event);
         };
 
         window.addEventListener('keydown', onKey);
