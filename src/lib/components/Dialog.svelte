@@ -66,6 +66,21 @@
         window.addEventListener('keydown', onKey);
 
         const releaseScrollLock = lockDocumentScroll();
+        const isVerticalScrollContainer = (element: HTMLElement): boolean => {
+            const style = window.getComputedStyle(element);
+            return (
+                (style.overflowY === 'auto' ||
+                    style.overflowY === 'scroll' ||
+                    style.overflowY === 'overlay') &&
+                element.scrollHeight > element.clientHeight
+            );
+        };
+        const canScrollVertically = (element: HTMLElement, deltaY: number): boolean => {
+            if (!isVerticalScrollContainer(element)) return false;
+            if (deltaY < 0) return element.scrollTop > 0;
+
+            return element.scrollTop + element.clientHeight < element.scrollHeight - 1;
+        };
         const onWheel = (event: WheelEvent): void => {
             const target = event.target;
             if (!(target instanceof Element)) {
@@ -73,19 +88,21 @@
                 return;
             }
             const body = target.closest('.tr-dialog__body');
-            if (!body) {
+            if (!(body instanceof HTMLElement)) {
                 event.preventDefault();
                 return;
             }
-            const canScroll = body.scrollHeight > body.clientHeight;
-            if (!canScroll) {
-                event.preventDefault();
-                return;
+            if (event.deltaY === 0) return;
+            // Allow wheel scrolling in nested scroll containers inside the dialog
+            // body before checking the body itself. Preventing default solely at
+            // the body boundary blocks inner scroll areas while the body is at
+            // that boundary.
+            for (let node: Element | null = target; node && node !== body; node = node.parentElement) {
+                if (node instanceof HTMLElement && canScrollVertically(node, event.deltaY)) {
+                    return;
+                }
             }
-            const atTop = body.scrollTop <= 0 && event.deltaY < 0;
-            const atBottom =
-                body.scrollTop + body.clientHeight >= body.scrollHeight - 1 && event.deltaY > 0;
-            if (atTop || atBottom) event.preventDefault();
+            if (!canScrollVertically(body, event.deltaY)) event.preventDefault();
         };
         const onTouchMove = (event: TouchEvent): void => {
             const target = event.target;
