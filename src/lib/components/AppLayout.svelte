@@ -476,12 +476,14 @@
         min-width: 0;
     }
 
+    /* Fixed pixel line boxes sum to the 30px brand height and avoid fractional
+     * line-height rounding differences between WebKit and Chromium. */
     .tr-app-layout__brand-name {
         color: var(--tr-ink);
         font-size: 15px;
         font-weight: 650;
         letter-spacing: -0.02em;
-        line-height: 1.1;
+        line-height: 16px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -492,7 +494,7 @@
         color: var(--tr-muted);
         font-size: 10.5px;
         letter-spacing: 0.06em;
-        line-height: 1.2;
+        line-height: 14px;
         text-transform: uppercase;
         white-space: nowrap;
         overflow: hidden;
