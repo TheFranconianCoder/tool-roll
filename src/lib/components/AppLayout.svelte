@@ -86,6 +86,7 @@
     let showScrollToTop = $state(false);
     let mainElement: HTMLElement | undefined = $state();
     let rootElement: HTMLDivElement | undefined = $state();
+    let topbarElement: HTMLElement | undefined = $state();
 
     function readStoredCollapsed(key: string): boolean | null {
         try {
@@ -139,6 +140,29 @@
                 : null;
         if (rootElement) observer?.observe(rootElement);
         window.addEventListener('resize', sync, { passive: true });
+        // Only the top-level shell publishes the window chrome height for
+        // overlays rendered outside AppLayout. Embedded demo previews must not
+        // overwrite it with their own topbar height.
+        const ownsChromeHeight = Boolean(
+            rootElement && topbarElement && !rootElement.parentElement?.closest('.tr-app-layout')
+        );
+        const syncChromeHeight = (): void => {
+            if (!ownsChromeHeight || !topbarElement) return;
+            const bottom = Math.round(topbarElement.getBoundingClientRect().bottom);
+            document.documentElement.style.setProperty(
+                '--tr-window-chrome-height',
+                `${bottom}px`
+            );
+        };
+        syncChromeHeight();
+        const chromeObserver =
+            ownsChromeHeight && topbarElement && typeof ResizeObserver !== 'undefined'
+                ? new ResizeObserver(syncChromeHeight)
+                : null;
+        if (topbarElement) chromeObserver?.observe(topbarElement);
+        if (ownsChromeHeight) {
+            window.addEventListener('resize', syncChromeHeight, { passive: true });
+        }
         if (persistKey) {
             const stored = readStoredCollapsed(persistKey);
             if (stored !== null) collapsed = stored;
@@ -146,7 +170,12 @@
         storedStateReady = true;
         return () => {
             observer?.disconnect();
+            chromeObserver?.disconnect();
             window.removeEventListener('resize', sync);
+            window.removeEventListener('resize', syncChromeHeight);
+            if (ownsChromeHeight) {
+                document.documentElement.style.removeProperty('--tr-window-chrome-height');
+            }
         };
     });
 
@@ -247,7 +276,11 @@
     {/if}
     <div class="tr-app-layout__frame">
         <!-- svelte-ignore a11y_no_static_element_interactions -->
-        <header class="tr-app-layout__topbar" ondblclick={handleTopbarDoubleClick}>
+        <header
+            class="tr-app-layout__topbar"
+            bind:this={topbarElement}
+            ondblclick={handleTopbarDoubleClick}
+        >
             <div class="tr-app-layout__topbar-start">
                 {#if showTopbarBrand}
                     <div class={`tr-app-layout__topbar-brand ${compactBrand ? 'is-compact' : ''}`}>
@@ -640,6 +673,18 @@
         align-items: center;
         gap: 2px;
         margin-left: auto;
+    }
+
+    /* The Wails titlebar stays uncovered above modals and drawers so the window
+     * can still be dragged. Action buttons in the titlebar are disabled while
+     * any modal is open; window controls remain available. */
+    :global(html:has([aria-modal='true'])) .tr-app-layout__topbar-actions {
+        opacity: 0.35;
+        pointer-events: none;
+    }
+
+    :global(html:has([aria-modal='true'])) .tr-app-layout__topbar-actions button {
+        cursor: default;
     }
 
     :global(html[data-wco='1'] .tr-app-layout__topbar) {

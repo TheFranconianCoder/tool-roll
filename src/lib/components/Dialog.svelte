@@ -157,7 +157,7 @@
     .tr-overlay {
         position: fixed;
         z-index: 60;
-        inset: 0;
+        inset: var(--tr-window-chrome-height, 0px) 0 0 0;
         display: grid;
         place-items: center;
         padding: 16px;
@@ -179,7 +179,7 @@
         z-index: 1;
         display: flex;
         flex-direction: column;
-        max-height: calc(100dvh - 40px);
+        max-height: calc(100dvh - var(--tr-window-chrome-height, 0px) - 40px);
         border: 1px solid var(--tr-line);
         border-radius: var(--tr-radius);
         background: var(--tr-bg-elevated);

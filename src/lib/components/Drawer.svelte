@@ -91,7 +91,7 @@
     .tr-drawer-overlay {
         position: fixed;
         z-index: 55;
-        inset: 0;
+        inset: var(--tr-window-chrome-height, 0px) 0 0 0;
     }
 
     .tr-drawer-overlay__bg {

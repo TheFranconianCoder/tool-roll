@@ -154,7 +154,7 @@
     .tr-palette-overlay {
         position: fixed;
         z-index: 70;
-        inset: 0;
+        inset: var(--tr-window-chrome-height, 0px) 0 0 0;
         display: flex;
         justify-content: center;
         align-items: flex-start;
@@ -177,7 +177,7 @@
         display: flex;
         flex-direction: column;
         width: min(560px, 100%);
-        max-height: min(480px, calc(100dvh - 80px));
+        max-height: min(480px, calc(100dvh - var(--tr-window-chrome-height, 0px) - 80px));
         overflow: hidden;
         border: 1px solid var(--tr-line);
         border-radius: var(--tr-radius);

@@ -1,6 +1,6 @@
 <h1 align="center">Tool Roll</h1>
 
-<p align="center"><em>A Svelte component library for dense, keyboard-first tool UIs.</em></p>
+<p align="center"><em>A Svelte component library for compact, keyboard-first tool UIs.</em></p>
 
 <p align="center">
   <a href="https://svelte.dev"><img src="https://img.shields.io/badge/Svelte-5-FF3E00?logo=svelte&logoColor=white" alt="Svelte 5"></a>
@@ -12,17 +12,17 @@
   <a href="https://thefranconiancoder.github.io/tool-roll/"><img src="https://img.shields.io/badge/demo-GitHub%20Pages-fb923c" alt="Demo"></a>
 </p>
 
-Tool Roll is a **Svelte 5 component library for dense, keyboard-first tool UIs**. It distills the
+Tool Roll is a **Svelte 5 component library for compact, keyboard-first tool UIs**. It extracts the
 shared interface layer of Thought Keeper, Tachograph, Crowsnest, Roughcast and the studio design
 system into reusable design tokens, accessible primitives and composition patterns for desktop, web
 and Android shells.
 
-It is the Foundation below the applications, not an application of its own. Tool Roll knows nothing
-about routines, logs, Git or vaults. It owns the visual and interaction vocabulary those tools share:
-warm paper surfaces in light mode, deep graphite in dark mode, one functional signal-orange accent,
+It is the foundation layer below the applications rather than an application itself. Tool Roll is
+independent of routines, logs, Git and vaults. It provides the visual and interaction vocabulary those tools share:
+warm paper backgrounds in light mode, deep graphite in dark mode, one functional signal-orange accent,
 compact controls and monospaced system data.
 
-> **Status:** **v0.6.1 — foundational layer.** 63 components, a typed set of 77 icons, light / dark /
+> **Status:** **v0.6.1 (foundational layer).** 63 components, a typed set of 77 icons, light / dark /
 > auto theme tokens, a runnable demo catalog, a framed `AppLayout` with a custom title bar and a
 > Shiki-powered `CodeBlock`. Svelte is the only peer dependency; the library imports no Wails,
 > Capacitor, Syncraft or application-specific runtime.
@@ -31,25 +31,27 @@ compact controls and monospaced system data.
 
 ---
 
-## Why Tool Roll
+## Design goals
 
 The studio applications solve the same interface problems in different repositories. Tool Roll
 gives those solutions one home:
 
-- **Shared foundation.** Applications compose their domain views from Tool Roll primitives. Toolkit,
-  Syncraft and the apps stay independent of each other; Tool Roll may use Toolkit, never the reverse.
-- **Dense by default.** Compact controls, fixed-height single-line rows, keyboard-first overlays and
-  toolbars made for real tools rather than marketing pages.
-- **Tokens, not per-app themes.** One palette drives light, dark and system-following themes through
+- **Shared foundation:** Applications compose their domain views from Tool Roll primitives. Toolkit,
+  Syncraft and the apps stay independent of each other; Tool Roll may use Toolkit, and Toolkit does
+  not depend on Tool Roll.
+- **Compact defaults:** Compact controls, fixed-height single-line rows, keyboard-first overlays and
+  toolbars for application interfaces.
+- **Shared theme tokens:** One palette drives light, dark and system-following themes through
   `--tr-*` custom properties.
-- **Self-contained styles.** Component styles are scoped Svelte CSS with the `tr-` class prefix. A host
+- **Self-contained styles:** Component styles are scoped Svelte CSS with the `tr-` class prefix. A host
   gets the complete visual language by importing `tool-roll/style.css`.
-- **Real overlays.** Dropdowns, comboboxes, pickers, tooltips and action menus use fixed layers that
-  flip and clamp to the viewport, including inside dialogs and drawers.
-- **A proper application shell.** `AppLayout` provides a sidebar, a custom top bar and a rounded main
-  surface, and acts as the draggable OS title bar when a PWA uses Window Controls Overlay.
-- **Typed helpers, not application logic.** Icons, syntax highlighting, floating geometry, toasts and
-  theme handling are exported as small framework-neutral pieces around the Svelte components.
+- **Viewport-aware overlays:** Dropdowns, comboboxes, pickers, tooltips and action menus use fixed layers
+  that flip and clamp to the viewport, including inside dialogs and drawers.
+- **Application shell:** `AppLayout` provides a sidebar, a custom top bar and a rounded main panel,
+  and acts as the draggable OS title bar when a PWA uses Window Controls Overlay.
+- **Typed helpers:** Icons, syntax highlighting, floating geometry, toasts and theme handling are
+  exported as small framework-neutral pieces around the Svelte components. The library contains no
+  application logic.
 
 ---
 
@@ -103,7 +105,7 @@ pnpm add github:TheFranconianCoder/tool-roll#v0.6.1
 
 The same specifier works with `npm install`, `yarn add` and `bun add`; any Git ref works (tag, branch
 or commit). The package exports its TypeScript and Svelte sources directly from `src/lib`, so Vite
-compiles Tool Roll as part of your app build — there is no separate build or install step, and no
+compiles Tool Roll as part of your app build. There is no separate build or install step, and no
 build-script permission is required.
 
 ```svelte
@@ -153,15 +155,15 @@ the first paint.
   `ToastHost`, `Alert`, `EmptyState`, `Skeleton`, `LoadingBlock`, plus the `toast`, `toasts`,
   `dismissToast` and `clearToasts` helpers
 
-Some components carry behavior worth knowing:
+Some components have specific behavior:
 
-- Theme presets: `applyThemePreset('studio' | 'windows' | 'macos' | 'linux' | 'fjord' | 'moss' | 'sakura' | 'ultraviolet' | 'citron')` sets `data-theme-preset` on the root (or a custom container) and `themePresets` lists names and descriptions. `studio` is the default warm-paper/graphite/signal-orange studio look; `windows`, `macos` and `linux` cover familiar native-desktop neutrals, and the remaining presets add expressive colour variants; every preset ships light and dark tokens and works inside nested previews. The demo `Themes` section shows all variants and lets you select one live.
+- Theme presets: `applyThemePreset('studio' | 'windows' | 'macos' | 'linux' | 'fjord' | 'moss' | 'sakura' | 'ultraviolet' | 'citron')` sets `data-theme-preset` on the root (or a custom container) and `themePresets` lists names and descriptions. `studio` is the default warm-paper/graphite/signal-orange theme; `windows`, `macos` and `linux` cover familiar native-desktop neutrals, and the remaining presets add additional color variants; every preset ships light and dark tokens and works inside nested previews. The demo `Themes` section shows all variants and lets you select one live.
 - App text is not selectable by default (`user-select: none` on the root body) so desktop-like UIs do not highlight labels during drags. Inputs, textareas, selects, `contenteditable` regions, `.tr-selectable`, plus `CodeBlock`, `DiffView` and `LogLine` explicitly opt back into text selection. Add the `tr-selectable` class to any copyable region.
 - `Button` and `IconButton` keep their exact layout while `loading`: the label and icon stay in flow (visually hidden) and three centered pulsing activity dots overlay them, so size and position never shift. Callers must not swap the label for a busy string (for example "Syncing…"); keep the normal label stable and let the overlay show progress.
 - All form controls (Input, Textarea, SearchInput, Select, Combobox, MultiSelect, DatePicker) use the same `13px` base text size, matching buttons and tabs; `mono` on Input/Textarea only switches the font family to Fira Code without shrinking it. Compact selects remain `12px`. Fira Code's x-height matches Inter at the same px (caps are about 4% lower), so inputs stay `13px`; only mono `Badge` text sits at `10.5px` against `10px` sans uppercase to optically equalize cap/digit height. `.tr-mono` inherits context size, so small annotations should use their metadata size rather than body text.
 - `PageHeader` is the standard main-area header: compact title, optional orange eyebrow, meta and actions; title and actions stay fixed at their final top position while content scrolls underneath. `description` is exposed through an info button left of the actions instead of visible prose. Local page actions stay inside its `actions` snippet. The `.tr-sticky-fade` utility masks the sticky background upward from its bottom edge only while `.is-stuck` is active; `stickyFade` toggles it only while the element is pinned at its sticky line, so the fade disappears as soon as the header is pushed away by following content (`PageHeader`, `SectionList`, `SidebarNav` titles).
 
-- `AppLayout` takes `sidebar` and `topbar` snippets around the rounded main surface; the brand row
+- `AppLayout` takes `sidebar` and `topbar` snippets around the rounded main panel; the brand row
   stays fixed while only the sidebar content scrolls. The top bar is
   mandatory, becomes the draggable OS title bar under `window-controls-overlay` (reserving
   `env(titlebar-area-*)` and marking buttons and fields as `no-drag`), and always shows right-aligned
@@ -185,14 +187,18 @@ Some components carry behavior worth knowing:
   rail fallback.
   For Wails apps, the topbar also acts as a custom frameless titlebar: pass `windowControls`,
   `maximized`, `onminimize`, `onmaximize` and `onclose`; the topbar sets `--wails-draggable: drag`
-  while buttons opt out with `no-drag`. Linux frameless windows keep 16px rounded corners (matching the main surface) with a 1px border when
+  while buttons opt out with `no-drag`. The top-level shell publishes the topbar height as
+  `--tr-window-chrome-height` on the document root. `Dialog`, `Drawer` and `CommandPalette` start
+  their overlays below that height so the titlebar stays draggable while a modal is open; while any
+  `[aria-modal='true']` element is present, the topbar action buttons are dimmed and disabled while
+  the OS window controls keep working. Linux frameless windows keep 16px rounded corners (matching the main panel) with a 1px border when
   normal and toggle to square without border via `.wails-frameless-maximised` when maximized or fullscreen. The demo
   catalog uses matching sidebar icons, with a `grid` icon for Overview. `AppLayout` renders the scroll-to-top FAB
-  once the main surface scrolls past 160px (disable with `scrollToTop={false}`).
+  once the main panel scrolls past 160px (disable with `scrollToTop={false}`).
 - Never use native browser alerts or dialogs (`window.alert`, `window.confirm`, `window.prompt`); use `ConfirmDialog`, `Dialog`, `Alert` or `toast` from Tool Roll.
 - Closing `Dialog`, `ConfirmDialog` or `Drawer` releases focus with the unmounted panel instead of refocusing the trigger. `Tooltip` shows on keyboard focus only for `:focus-visible` and hides on pointerdown, click, Escape and overlay open/close; closing a modal therefore leaves neither a focused trigger nor a stale trigger tooltip.
-- `Stat` is an outlined elevated tile by default; inside a `Card` it becomes a borderless muted-background tile (`--tr-bg-muted`) filling its grid cell. The Card body sets these shared surface tokens and `AppLayout` resets them at the app boundary so embedded app previews inside a demo card keep the default stat surface. `Stat` supports `labelPosition="below"` for value-first metric tiles. Put `Stat` or `StatusTile` elements in `StatGrid` (for example `columns={4}` or `columns={3}`) to span the full width of a `Card`; 4-column grids collapse to two columns on narrow viewports and 3-column grids collapse to one below 560px. `StatusTile` renders an inline tone dot, count and uppercase label.
-- Anchored surfaces (`Popover`, `SelectMenu`, `Combobox`, `MultiSelect`, `DatePicker`, `ActionMenu`)
+- `Stat` is an outlined elevated tile by default; inside a `Card` it becomes a borderless muted-background tile (`--tr-bg-muted`) filling its grid cell. The Card body sets these shared tile tokens and `AppLayout` resets them at the app level so embedded app previews inside a demo card keep the default `Stat` styling. `Stat` supports `labelPosition="below"` for value-first metric tiles. Put `Stat` or `StatusTile` elements in `StatGrid` (for example `columns={4}` or `columns={3}`) to span the full width of a `Card`; 4-column grids collapse to two columns on narrow viewports and 3-column grids collapse to one below 560px. `StatusTile` renders an inline tone dot, count and uppercase label.
+- Anchored overlays (`Popover`, `SelectMenu`, `Combobox`, `MultiSelect`, `DatePicker`, `ActionMenu`)
   share `computeLayerPosition` from `floating.ts`, so they flip above or below the anchor and escape
   overflow clipping inside dialogs and drawers. They measure the rendered content height (capped by `maxHeight`), stay below whenever that actual height fits, and otherwise choose the side with more viewport space.
 - `RangeSlider` supports both one handle (`bind:value`) and a two-handle min/max range by also binding
@@ -210,9 +216,10 @@ Some components carry behavior worth knowing:
 
 `Badge` and `Chip` are read-only metadata indicators; `Chip` additionally supports interactive filtering
 (`onclick`, `selected`) and counts. Reserve badges for state or classification attached to an entity
-(a row, card, header, or footer value), not for raw values that read better as `tr-mono` text.
+(a row, card, header, or footer value). For raw values that read better as `tr-mono` text, use that
+text instead of a badge.
 
-Tone carries fixed meaning, never decoration:
+Each tone has a fixed meaning:
 
 | Tone | Meaning | Examples |
 | --- | --- | --- |
@@ -243,13 +250,13 @@ collisions when embedded in host applications. Light mode is the default, dark m
 
 The key values derive from the studio palette:
 
-- Warm paper light surfaces (`#f7f5f1` / sidebar `#f2efe9`) and deep graphite dark surfaces
+- Warm paper light backgrounds (`#f7f5f1` / sidebar `#f2efe9`) and deep graphite dark backgrounds
   (`#0c0f13` / sidebar `#0f1318`)
 - One functional signal-orange accent (`#c2410c` light / `#fb923c` dark)
 - Semantic success, warning, danger and info colors
 - Compact radii (6 / 9 / 12 / 16 px) and restrained shadows
 - **Inter** for interface text and **Fira Code** for system data
-- `AppLayout` surfaces: sidebar and shell use `--tr-bg-sidebar`, the rounded main panel uses
+- `AppLayout` background tokens: sidebar and shell use `--tr-bg-sidebar`, the rounded main panel uses
   `--tr-bg`, and cards use `--tr-bg-elevated`
 
 `tool-roll.css` loads Inter Variable and Fira Code (latin 400 and 600) from its bundled
@@ -274,7 +281,7 @@ Working agreements are in [`AGENTS.md`](AGENTS.md). The short version:
 - Compact single-line controls center with flex/grid, fixed heights or symmetric padding and
   `line-height: 1`; label text is not wrapped; icons use `geometricPrecision` rendering and keep the
   default `1.8` stroke width.
-- Overlays use shared fixed positioning; tooltips are custom surfaces, never native `title` hints.
+- Overlays use shared fixed positioning; tooltips use custom fixed layers instead of native `title` hints.
 
 ---
 
