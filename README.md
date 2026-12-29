@@ -22,7 +22,7 @@ independent of routines, logs, Git and vaults. It provides the visual and intera
 warm paper backgrounds in light mode, deep graphite in dark mode, one functional signal-orange accent,
 compact controls and monospaced system data.
 
-> **Status:** **v0.6.2 (foundational layer).** 63 components, a typed set of 77 icons, light / dark /
+> **Status:** **v0.6.3 (foundational layer).** 63 components, a typed set of 77 icons, light / dark /
 > auto theme tokens, a runnable demo catalog, a framed `AppLayout` with a custom title bar and a
 > Shiki-powered `CodeBlock`. Svelte is the only peer dependency; the library imports no Wails,
 > Capacitor, Syncraft or application-specific runtime.
@@ -100,7 +100,7 @@ Install Tool Roll directly from GitHub into an existing Svelte 5 + Vite project,
 repository or publishing to npm. Pin a release tag so installs stay reproducible:
 
 ```bash
-pnpm add github:TheFranconianCoder/tool-roll#v0.6.2
+pnpm add github:TheFranconianCoder/tool-roll#v0.6.3
 ```
 
 The same specifier works with `npm install`, `yarn add` and `bun add`; any Git ref works (tag, branch
@@ -235,7 +235,7 @@ Each tone has a fixed meaning:
 | `accent` | Pending user action, unsaved change, or transition | update available, unsaved changes, new manifest, starting/stopping |
 
 Typography: human-readable status and classification labels use the default sans face (uppercase).
-Set `mono` only for literal machine data such as versions, identifiers, or tool references (`v0.6.2`,
+Set `mono` only for literal machine data such as versions, identifiers, or tool references (`v0.6.3`,
 `mise:node`); mono badges preserve case and must not be used for prose. Keep versions and status
 separate: render a status badge (`Running`, `Installed`) plus the version as `tr-mono` text instead
 of mixing both in a single badge. When an entity has both, ownership/integration badges (`info`) come
