@@ -87,6 +87,12 @@
     let mainElement: HTMLElement | undefined = $state();
     let rootElement: HTMLDivElement | undefined = $state();
     let topbarElement: HTMLElement | undefined = $state();
+    let topbarStartElement: HTMLDivElement | undefined = $state();
+    let topbarBrandElement: HTMLDivElement | undefined = $state();
+    let brandTextElement: HTMLDivElement | undefined = $state();
+    let brandTextFits = $state(true);
+    let measuredBrandTextWidth = 0;
+    let measuredBrandLabel = '';
 
     function readStoredCollapsed(key: string): boolean | null {
         try {
@@ -107,13 +113,20 @@
         }
     }
 
+    const brandIconSize = 30;
+    const brandGap = 10;
+    const brandMaxWidth = 228;
+
     const hasSidebar = $derived(Boolean(sidebar));
     const mobileNav = $derived(mobile && Boolean(navItems?.length));
     const showSidebar = $derived(hasSidebar && !mobileNav);
     const isCollapsed = $derived(showSidebar && collapsible && (collapsed || narrow));
     const hasBrand = $derived(Boolean(brandIcon || brandName || brandSubline));
-    const showTopbarBrand = $derived(!showSidebar && hasBrand);
-    const compactBrand = $derived(showTopbarBrand && Boolean(topbar));
+    const hasBrandText = $derived(Boolean(brandName || brandSubline));
+    const topbarBrandHasIcon = $derived(!showSidebar && hasBrand);
+    const topbarBrandHasText = $derived((!showSidebar || isCollapsed) && hasBrandText);
+    const showTopbarBrandText = $derived(topbarBrandHasText && brandTextFits);
+    const showTopbarBrand = $derived(topbarBrandHasIcon || showTopbarBrandText);
     const currentThemeIcon = $derived(themeIcon(theme));
     const currentThemeLabel = $derived(themeLabel(theme));
     const sidebarToggleLabel = $derived(
@@ -123,6 +136,61 @@
               ? 'Show sidebar'
               : 'Hide sidebar'
     );
+
+    function syncTopbarBrand(): void {
+        if (!topbarStartElement || !hasBrandText) return;
+        const label = `${brandName ?? ''}\u0000${brandSubline ?? ''}`;
+        if (label !== measuredBrandLabel) {
+            measuredBrandLabel = label;
+            measuredBrandTextWidth = 0;
+        }
+        if (brandTextElement) {
+            const name = brandTextElement.querySelector<HTMLElement>(
+                '.tr-app-layout__brand-name'
+            );
+            const sub = brandTextElement.querySelector<HTMLElement>('.tr-app-layout__brand-sub');
+            measuredBrandTextWidth = Math.max(
+                measuredBrandTextWidth,
+                name?.scrollWidth ?? 0,
+                sub?.scrollWidth ?? 0
+            );
+        }
+        if (measuredBrandTextWidth === 0) return;
+
+        const gap =
+            Number.parseFloat(getComputedStyle(topbarStartElement).columnGap) || brandGap;
+        let snippetWidth = 0;
+        let snippetChildren = 0;
+        for (const child of Array.from(topbarStartElement.children)) {
+            if (child === topbarBrandElement) continue;
+            snippetChildren++;
+            const style = getComputedStyle(child);
+            if (Number.parseFloat(style.flexGrow) > 0) continue;
+            snippetWidth += child.getBoundingClientRect().width;
+        }
+
+        const reserved = snippetWidth + gap * snippetChildren;
+        const available = topbarStartElement.clientWidth - reserved;
+        const iconWidth = topbarBrandHasIcon ? brandIconSize + gap : 0;
+        const textWidth = Math.min(
+            measuredBrandTextWidth,
+            Math.max(0, brandMaxWidth - iconWidth)
+        );
+        brandTextFits = available >= iconWidth + textWidth;
+    }
+
+    $effect(() => {
+        topbarStartElement;
+        topbarBrandElement;
+        brandTextElement;
+        showSidebar;
+        isCollapsed;
+        topbarBrandHasIcon;
+        topbarBrandHasText;
+        brandName;
+        brandSubline;
+        syncTopbarBrand();
+    });
 
     onMount(() => {
         trackWindowControls();
@@ -139,6 +207,11 @@
                 ? new ResizeObserver(sync)
                 : null;
         if (rootElement) observer?.observe(rootElement);
+        const topbarObserver =
+            topbarStartElement && typeof ResizeObserver !== 'undefined'
+                ? new ResizeObserver(() => syncTopbarBrand())
+                : null;
+        if (topbarStartElement) topbarObserver?.observe(topbarStartElement);
         window.addEventListener('resize', sync, { passive: true });
         // Only the top-level shell publishes the window chrome height for
         // overlays rendered outside AppLayout. Embedded demo previews must not
@@ -171,6 +244,7 @@
         return () => {
             observer?.disconnect();
             chromeObserver?.disconnect();
+            topbarObserver?.disconnect();
             window.removeEventListener('resize', sync);
             window.removeEventListener('resize', syncChromeHeight);
             if (ownsChromeHeight) {
@@ -281,25 +355,27 @@
             bind:this={topbarElement}
             ondblclick={handleTopbarDoubleClick}
         >
-            <div class="tr-app-layout__topbar-start">
+            <div class="tr-app-layout__topbar-start" bind:this={topbarStartElement}>
                 {#if showTopbarBrand}
-                    <div class={`tr-app-layout__topbar-brand ${compactBrand ? 'is-compact' : ''}`}>
-                        {#if brandIcon}
-                            <img
-                                class="tr-app-layout__brand-icon"
-                                src={brandIcon}
-                                alt=""
-                                width="30"
-                                height="30"
-                                draggable="false"
-                            />
-                        {:else}
-                            <span class="tr-app-layout__brand-fallback" aria-hidden="true">
-                                <Icon name="panel-left" size={16} />
-                            </span>
+                    <div class="tr-app-layout__topbar-brand" bind:this={topbarBrandElement}>
+                        {#if topbarBrandHasIcon}
+                            {#if brandIcon}
+                                <img
+                                    class="tr-app-layout__brand-icon"
+                                    src={brandIcon}
+                                    alt=""
+                                    width="30"
+                                    height="30"
+                                    draggable="false"
+                                />
+                            {:else}
+                                <span class="tr-app-layout__brand-fallback" aria-hidden="true">
+                                    <Icon name="panel-left" size={16} />
+                                </span>
+                            {/if}
                         {/if}
-                        {#if !compactBrand && (brandName || brandSubline)}
-                            <div class="tr-app-layout__brand-text">
+                        {#if showTopbarBrandText}
+                            <div class="tr-app-layout__brand-text" bind:this={brandTextElement}>
                                 {#if brandName}
                                     <span class="tr-app-layout__brand-name">{brandName}</span>
                                 {/if}
@@ -425,6 +501,7 @@
         color: var(--tr-ink);
         --tr-app-topbar-height: 38px;
         --tr-app-frame-padding: 4px;
+        --tr-app-brand-gutter: 12px;
         /* Reset Card metric tokens at the app boundary (embedded previews). */
         --tr-stat-padding: 10px 12px;
         --tr-stat-border-width: 1px;
@@ -460,12 +537,12 @@
         flex-direction: column;
         min-width: 0;
         min-height: 0;
-        padding: 0 12px 8px;
+        padding: 0 var(--tr-app-brand-gutter) 8px;
         overflow: hidden;
     }
 
     .tr-app-layout__sidebar--collapsed {
-        padding: 0 8px 8px 12px;
+        padding: 0 8px 8px var(--tr-app-brand-gutter);
         overflow: visible;
     }
 
@@ -577,13 +654,9 @@
         align-items: center;
         gap: 10px;
         height: var(--tr-app-topbar-height, 38px);
-        padding: 4px 6px 4px 10px;
+        padding: 4px 6px 4px calc(var(--tr-app-brand-gutter) - var(--tr-app-frame-padding));
         --wails-draggable: drag;
         user-select: none;
-    }
-
-    .tr-app-layout--mobile-nav .tr-app-layout__topbar {
-        padding-left: 8px;
     }
 
     :global(.tr-app-layout__topbar button),
@@ -698,15 +771,13 @@
     }
 
     :global(html[data-wco='1'] .tr-app-layout--has-sidebar .tr-app-layout__sidebar) {
-        padding-left: calc(12px + env(titlebar-area-x, 0px));
+        padding-left: calc(var(--tr-app-brand-gutter) + env(titlebar-area-x, 0px));
     }
 
     :global(html[data-wco='1'] .tr-app-layout:not(.tr-app-layout--has-sidebar) .tr-app-layout__topbar) {
-        padding-left: calc(10px + env(titlebar-area-x, 0px));
-    }
-
-    :global(html[data-wco='1'] .tr-app-layout--mobile-nav:not(.tr-app-layout--has-sidebar) .tr-app-layout__topbar) {
-        padding-left: calc(8px + env(titlebar-area-x, 0px));
+        padding-left: calc(
+            var(--tr-app-brand-gutter) - var(--tr-app-frame-padding) + env(titlebar-area-x, 0px)
+        );
     }
 
     :global(html[data-wco='1'] .tr-app-layout__topbar button),

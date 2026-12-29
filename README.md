@@ -172,16 +172,20 @@ Some components have specific behavior:
   Thought Keeper's half-circle auto glyph and defaults to system `auto`. The brand header is
   configured with `brandIcon`, `brandName` and `brandSubline`; it is also a draggable window
   titlebar region in Wails and maximizes on double-click when `onmaximize` is wired, and its static
-  icon keeps the same position and size, and the collapsed rail (`collapsible`, bindable `collapsed`, optional `persistKey` for `localStorage` persistence, default width
-  `50px` plus the 4px frame gap) is sized to center it beneath the topbar. `SidebarNav` stays usable
+  icon keeps the same size and the same `12px` horizontal gutter in the sidebar and in the topbar
+  fallback. The collapsed rail (`collapsible`, bindable `collapsed`, optional `persistKey` for
+  `localStorage` persistence, default width `50px` plus the 4px frame gap) is sized to center it
+  beneath the topbar. `SidebarNav` stays usable
   while collapsed by rendering each entry as its icon or a first-letter placeholder; hovering or
   focusing an entry shows its label as a flyout to the right. A positive count becomes a small accent
   marker dot on the icon in collapsed mode, while the flyout keeps the numeric value. Any layout instance measures its own box with `ResizeObserver`, so embedded previews respond too.
   Between `mobileBreakpoint` (`640px`) and `narrowBreakpoint` (`960px`) the sidebar is forced into its
-  fixed collapsed rail. At or below `mobileBreakpoint`, with `navItems` / `activeNav` / `onnavselect`
-  supplied, the sidebar is hidden, the full-size brand moves into the top bar (collapsing to the icon
-  when a `topbar` snippet adds content), and `BottomNav` sits outside the rounded frame on the outer
-  shell without a separator and with up to 8 icon-only items. More than 8 items show 7
+  fixed collapsed rail; its brand icon stays in the rail while the brand text moves into the top bar.
+  At or below `mobileBreakpoint`, with `navItems` / `activeNav` / `onnavselect` supplied, the sidebar
+  is hidden, the full-size brand moves into the top bar, and `BottomNav` sits outside the rounded
+  frame on the outer shell without a separator and with up to 8 icon-only items. The top-bar brand
+  text is hidden only when the measured space left by the action elements is too small, never merely
+  because the sidebar is collapsed or a `topbar` snippet exists. More than 8 items show 7
   plus an overflow context menu that adopts the active hidden item's icon and highlighting; clicking it
   opens the remaining labeled items above the bar. Without `navItems`, narrow layouts keep the collapsed
   rail fallback.
