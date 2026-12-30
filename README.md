@@ -194,8 +194,9 @@ Some components have specific behavior:
   while buttons opt out with `no-drag`. The top-level shell publishes the topbar height as
   `--tr-window-chrome-height` on the document root. `Dialog`, `Drawer` and `CommandPalette` start
   their overlays below that height so the titlebar stays draggable while a modal is open; while any
-  `[aria-modal='true']` element is present, the topbar action buttons are dimmed and disabled while
-  the OS window controls keep working. Linux frameless windows keep 16px rounded corners (matching the main panel) with a 1px border when
+  `[aria-modal='true']` element is present, all topbar controls (including topbar snippet and
+  profile content) are dimmed and disabled while the OS window controls keep working. Linux
+  frameless windows keep 16px rounded corners (matching the main panel) with a 1px border when
   normal and toggle to square without border via `.wails-frameless-maximised` when maximized or fullscreen. The demo
   catalog uses matching sidebar icons, with a `grid` icon for Overview. `AppLayout` renders the scroll-to-top FAB
   once the main panel scrolls past 160px (disable with `scrollToTop={false}`).

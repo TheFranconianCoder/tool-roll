@@ -713,14 +713,21 @@
     }
 
     /* The Wails titlebar stays uncovered above modals and drawers so the window
-     * can still be dragged. Action buttons in the titlebar are disabled while
-     * any modal is open; window controls remain available. */
-    :global(html:has([aria-modal='true'])) .tr-app-layout__topbar-actions {
-        opacity: 0.35;
+     * can still be dragged. All topbar controls, including topbar snippet and
+     * profile content, are disabled while any modal is open; window controls
+     * remain available. */
+    :global(html:has([aria-modal='true']) .tr-app-layout__topbar > :not(.tr-app-layout__window-controls)) {
         pointer-events: none;
     }
 
-    :global(html:has([aria-modal='true'])) .tr-app-layout__topbar-actions button {
+    :global(html:has([aria-modal='true']) .tr-app-layout__topbar button:not(.tr-app-layout__window-btn)),
+    :global(html:has([aria-modal='true']) .tr-app-layout__topbar a),
+    :global(html:has([aria-modal='true']) .tr-app-layout__topbar input),
+    :global(html:has([aria-modal='true']) .tr-app-layout__topbar textarea),
+    :global(html:has([aria-modal='true']) .tr-app-layout__topbar select),
+    :global(html:has([aria-modal='true']) .tr-app-layout__topbar [role='button']),
+    :global(html:has([aria-modal='true']) .tr-app-layout__topbar [contenteditable='true']) {
+        opacity: 0.35;
         cursor: default;
     }
 
