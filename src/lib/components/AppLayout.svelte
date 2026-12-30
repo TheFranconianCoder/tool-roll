@@ -123,10 +123,7 @@
     const isCollapsed = $derived(showSidebar && collapsible && (collapsed || narrow));
     const hasBrand = $derived(Boolean(brandIcon || brandName || brandSubline));
     const hasBrandText = $derived(Boolean(brandName || brandSubline));
-    const topbarBrandHasIcon = $derived(!showSidebar && hasBrand);
-    const topbarBrandHasText = $derived((!showSidebar || isCollapsed) && hasBrandText);
-    const showTopbarBrandText = $derived(topbarBrandHasText && brandTextFits);
-    const showTopbarBrand = $derived(topbarBrandHasIcon || showTopbarBrandText);
+    const showBrandText = $derived(hasBrandText && brandTextFits);
     const currentThemeIcon = $derived(themeIcon(theme));
     const currentThemeLabel = $derived(themeLabel(theme));
     const sidebarToggleLabel = $derived(
@@ -143,6 +140,10 @@
         if (label !== measuredBrandLabel) {
             measuredBrandLabel = label;
             measuredBrandTextWidth = 0;
+            if (!brandTextElement) {
+                brandTextFits = true;
+                return;
+            }
         }
         if (brandTextElement) {
             const name = brandTextElement.querySelector<HTMLElement>(
@@ -171,7 +172,7 @@
 
         const reserved = snippetWidth + gap * snippetChildren;
         const available = topbarStartElement.clientWidth - reserved;
-        const iconWidth = topbarBrandHasIcon ? brandIconSize + gap : 0;
+        const iconWidth = hasBrand ? brandIconSize + gap : 0;
         const textWidth = Math.min(
             measuredBrandTextWidth,
             Math.max(0, brandMaxWidth - iconWidth)
@@ -183,10 +184,6 @@
         topbarStartElement;
         topbarBrandElement;
         brandTextElement;
-        showSidebar;
-        isCollapsed;
-        topbarBrandHasIcon;
-        topbarBrandHasText;
         brandName;
         brandSubline;
         syncTopbarBrand();
@@ -309,14 +306,15 @@
     class={`tr-app-layout ${showSidebar ? 'tr-app-layout--has-sidebar' : ''} ${isCollapsed ? 'tr-app-layout--sidebar-collapsed' : ''} ${topbar ? 'tr-app-layout--has-topbar' : ''} ${mobileNav ? 'tr-app-layout--mobile-nav' : ''} ${className}`}
     style={`--tr-app-sidebar-width: ${sidebarWidth}; --tr-app-sidebar-collapsed-width: ${sidebarCollapsedWidth}${height ? `; height: ${height}` : ''}`}
 >
-    {#if sidebar && showSidebar}
-        <aside
-            class={`tr-app-layout__sidebar ${isCollapsed ? 'tr-app-layout__sidebar--collapsed' : ''}`}
-            aria-label={sidebarLabel}
-        >
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <header
+        class="tr-app-layout__topbar"
+        bind:this={topbarElement}
+        ondblclick={handleTopbarDoubleClick}
+    >
+        <div class="tr-app-layout__topbar-start" bind:this={topbarStartElement}>
             {#if hasBrand}
-                <!-- svelte-ignore a11y_no_static_element_interactions -->
-                <div class="tr-app-layout__brand" ondblclick={handleTopbarDoubleClick}>
+                <div class="tr-app-layout__topbar-brand" bind:this={topbarBrandElement}>
                     {#if brandIcon}
                         <img
                             class="tr-app-layout__brand-icon"
@@ -331,8 +329,8 @@
                             <Icon name="panel-left" size={16} />
                         </span>
                     {/if}
-                    {#if !isCollapsed && (brandName || brandSubline)}
-                        <div class="tr-app-layout__brand-text">
+                    {#if showBrandText}
+                        <div class="tr-app-layout__brand-text" bind:this={brandTextElement}>
                             {#if brandName}
                                 <span class="tr-app-layout__brand-name">{brandName}</span>
                             {/if}
@@ -343,120 +341,88 @@
                     {/if}
                 </div>
             {/if}
+            {#if topbar}
+                {@render topbar()}
+            {/if}
+        </div>
+        <div class="tr-app-layout__topbar-actions">
+            {#if hasSidebar && !mobileNav}
+                <Tooltip text={sidebarToggleLabel}>
+                    <IconButton
+                        icon={isCollapsed ? 'panel-left' : 'panel-left-filled'}
+                        label={sidebarToggleLabel}
+                        disabled={!hasSidebar || !collapsible || narrow}
+                        onclick={toggleSidebar}
+                    />
+                </Tooltip>
+            {/if}
+            <Tooltip text="Settings">
+                <IconButton
+                    icon="settings"
+                    label="Settings"
+                    disabled={!onsettings}
+                    onclick={() => onsettings?.()}
+                />
+            </Tooltip>
+            <Tooltip text={currentThemeLabel}>
+                <IconButton
+                    icon={currentThemeIcon}
+                    label={currentThemeLabel}
+                    onclick={cycleTheme}
+                />
+            </Tooltip>
+        </div>
+        {#if profile}
+            <div class="tr-app-layout__profile">
+                {@render profile()}
+            </div>
+        {/if}
+        {#if windowControls}
+            <div class="tr-app-layout__window-controls">
+                <Tooltip text="Minimize">
+                    <button
+                        type="button"
+                        class="tr-app-layout__window-btn"
+                        aria-label="Minimize"
+                        onclick={() => onminimize?.()}
+                    >
+                        <Icon name="minimize" size={14} />
+                    </button>
+                </Tooltip>
+                <Tooltip text={maximized ? 'Restore' : 'Maximize'}>
+                    <button
+                        type="button"
+                        class="tr-app-layout__window-btn"
+                        aria-label={maximized ? 'Restore' : 'Maximize'}
+                        onclick={() => onmaximize?.()}
+                    >
+                        <Icon name={maximized ? 'restore' : 'maximize'} size={14} />
+                    </button>
+                </Tooltip>
+                <Tooltip text="Close">
+                    <button
+                        type="button"
+                        class="tr-app-layout__window-btn is-close"
+                        aria-label="Close"
+                        onclick={() => onclose?.()}
+                    >
+                        <Icon name="close" size={14} />
+                    </button>
+                </Tooltip>
+            </div>
+        {/if}
+    </header>
+    {#if sidebar && showSidebar}
+        <aside
+            class={`tr-app-layout__sidebar ${isCollapsed ? 'tr-app-layout__sidebar--collapsed' : ''}`}
+            aria-label={sidebarLabel}
+        >
             <div class="tr-app-layout__sidebar-content">
                 {@render sidebar()}
             </div>
         </aside>
     {/if}
     <div class="tr-app-layout__frame">
-        <!-- svelte-ignore a11y_no_static_element_interactions -->
-        <header
-            class="tr-app-layout__topbar"
-            bind:this={topbarElement}
-            ondblclick={handleTopbarDoubleClick}
-        >
-            <div class="tr-app-layout__topbar-start" bind:this={topbarStartElement}>
-                {#if showTopbarBrand}
-                    <div class="tr-app-layout__topbar-brand" bind:this={topbarBrandElement}>
-                        {#if topbarBrandHasIcon}
-                            {#if brandIcon}
-                                <img
-                                    class="tr-app-layout__brand-icon"
-                                    src={brandIcon}
-                                    alt=""
-                                    width="30"
-                                    height="30"
-                                    draggable="false"
-                                />
-                            {:else}
-                                <span class="tr-app-layout__brand-fallback" aria-hidden="true">
-                                    <Icon name="panel-left" size={16} />
-                                </span>
-                            {/if}
-                        {/if}
-                        {#if showTopbarBrandText}
-                            <div class="tr-app-layout__brand-text" bind:this={brandTextElement}>
-                                {#if brandName}
-                                    <span class="tr-app-layout__brand-name">{brandName}</span>
-                                {/if}
-                                {#if brandSubline}
-                                    <span class="tr-app-layout__brand-sub">{brandSubline}</span>
-                                {/if}
-                            </div>
-                        {/if}
-                    </div>
-                {/if}
-                {#if topbar}
-                    {@render topbar()}
-                {/if}
-            </div>
-            <div class="tr-app-layout__topbar-actions">
-                {#if hasSidebar && !mobileNav}
-                    <Tooltip text={sidebarToggleLabel}>
-                        <IconButton
-                            icon={isCollapsed ? 'panel-left' : 'panel-left-filled'}
-                            label={sidebarToggleLabel}
-                            disabled={!hasSidebar || !collapsible || narrow}
-                            onclick={toggleSidebar}
-                        />
-                    </Tooltip>
-                {/if}
-                <Tooltip text="Settings">
-                    <IconButton
-                        icon="settings"
-                        label="Settings"
-                        disabled={!onsettings}
-                        onclick={() => onsettings?.()}
-                    />
-                </Tooltip>
-                <Tooltip text={currentThemeLabel}>
-                    <IconButton
-                        icon={currentThemeIcon}
-                        label={currentThemeLabel}
-                        onclick={cycleTheme}
-                    />
-                </Tooltip>
-            </div>
-            {#if profile}
-                <div class="tr-app-layout__profile">
-                    {@render profile()}
-                </div>
-            {/if}
-            {#if windowControls}
-                <div class="tr-app-layout__window-controls">
-                    <Tooltip text="Minimize">
-                        <button
-                            type="button"
-                            class="tr-app-layout__window-btn"
-                            aria-label="Minimize"
-                            onclick={() => onminimize?.()}
-                        >
-                            <Icon name="minimize" size={14} />
-                        </button>
-                    </Tooltip>
-                    <Tooltip text={maximized ? 'Restore' : 'Maximize'}>
-                        <button
-                            type="button"
-                            class="tr-app-layout__window-btn"
-                            aria-label={maximized ? 'Restore' : 'Maximize'}
-                            onclick={() => onmaximize?.()}
-                        >
-                            <Icon name={maximized ? 'restore' : 'maximize'} size={14} />
-                        </button>
-                    </Tooltip>
-                    <Tooltip text="Close">
-                        <button
-                            type="button"
-                            class="tr-app-layout__window-btn is-close"
-                            aria-label="Close"
-                            onclick={() => onclose?.()}
-                        >
-                            <Icon name="close" size={14} />
-                        </button>
-                    </Tooltip>
-                </div>
-            {/if}
-        </header>
         <div class="tr-app-layout__panel">
             <main class={`tr-app-layout__main tr-app-layout__main--${padding}`} bind:this={mainElement}>
                 {@render children()}
@@ -464,13 +430,15 @@
         </div>
     </div>
     {#if mobileNav && navItems}
-        <BottomNav
-            items={navItems}
-            active={activeNav}
-            ariaLabel={mobileNavLabel}
-            showLabels={false}
-            onselect={onnavselect}
-        />
+        <div class="tr-app-layout__bottom-nav">
+            <BottomNav
+                items={navItems}
+                active={activeNav}
+                ariaLabel={mobileNavLabel}
+                showLabels={false}
+                onselect={onnavselect}
+            />
+        </div>
     {/if}
     {#if scrollToTop}
         <div class={`tr-app-layout__scroll-top ${showScrollToTop ? 'is-visible' : ''}`}>
@@ -491,6 +459,10 @@
         display: grid;
         isolation: isolate;
         grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-areas:
+            'topbar'
+            'frame';
         width: 100%;
         height: 100vh;
         height: 100dvh;
@@ -512,6 +484,9 @@
 
     .tr-app-layout--has-sidebar {
         grid-template-columns: var(--tr-app-sidebar-width, 248px) minmax(0, 1fr);
+        grid-template-areas:
+            'topbar topbar'
+            'sidebar frame';
         transition: grid-template-columns 0.18s var(--tr-ease);
     }
 
@@ -524,7 +499,11 @@
     }
 
     .tr-app-layout--mobile-nav {
-        grid-template-rows: minmax(0, 1fr) auto;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            'topbar'
+            'frame'
+            'bottomnav';
     }
 
     .tr-app-layout--mobile-nav .tr-app-layout__frame {
@@ -532,35 +511,19 @@
     }
 
     .tr-app-layout__sidebar {
+        grid-area: sidebar;
         position: relative;
         display: flex;
         flex-direction: column;
         min-width: 0;
         min-height: 0;
-        padding: 0 var(--tr-app-brand-gutter) 8px;
+        padding: 8px var(--tr-app-brand-gutter) 8px;
         overflow: hidden;
     }
 
     .tr-app-layout__sidebar--collapsed {
-        padding: 0 8px 8px var(--tr-app-brand-gutter);
+        padding: 8px 8px 8px var(--tr-app-brand-gutter);
         overflow: visible;
-    }
-
-    .tr-app-layout__brand {
-        display: flex;
-        flex: none;
-        align-items: center;
-        gap: 10px;
-        height: 30px;
-        min-width: 0;
-        margin: calc(
-                var(--tr-app-frame-padding, 4px) +
-                    (var(--tr-app-topbar-height, 38px) - 30px) / 2
-            )
-            0 12px;
-        padding: 0;
-        --wails-draggable: drag;
-        user-select: none;
     }
 
     .tr-app-layout__brand-icon {
@@ -627,9 +590,9 @@
     }
 
     .tr-app-layout__frame {
+        grid-area: frame;
         display: flex;
         flex-direction: column;
-        gap: 4px;
         min-width: 0;
         min-height: 0;
         padding: 4px;
@@ -649,11 +612,12 @@
     }
 
     .tr-app-layout__topbar {
+        grid-area: topbar;
         display: flex;
-        flex: none;
         align-items: center;
         gap: 10px;
         height: var(--tr-app-topbar-height, 38px);
+        margin: var(--tr-app-frame-padding) var(--tr-app-frame-padding) 0;
         padding: 4px 6px 4px calc(var(--tr-app-brand-gutter) - var(--tr-app-frame-padding));
         --wails-draggable: drag;
         user-select: none;
@@ -762,22 +726,20 @@
 
     :global(html[data-wco='1'] .tr-app-layout__topbar) {
         padding-top: 0;
-        padding-bottom: 0;
         padding-right: calc(
             6px + 100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)
+        );
+        padding-bottom: 0;
+        padding-left: calc(
+            var(--tr-app-brand-gutter) - var(--tr-app-frame-padding) + env(titlebar-area-x, 0px)
         );
         user-select: none;
         -webkit-app-region: drag;
     }
 
-    :global(html[data-wco='1'] .tr-app-layout--has-sidebar .tr-app-layout__sidebar) {
-        padding-left: calc(var(--tr-app-brand-gutter) + env(titlebar-area-x, 0px));
-    }
-
-    :global(html[data-wco='1'] .tr-app-layout:not(.tr-app-layout--has-sidebar) .tr-app-layout__topbar) {
-        padding-left: calc(
-            var(--tr-app-brand-gutter) - var(--tr-app-frame-padding) + env(titlebar-area-x, 0px)
-        );
+    .tr-app-layout__bottom-nav {
+        grid-area: bottomnav;
+        min-width: 0;
     }
 
     :global(html[data-wco='1'] .tr-app-layout__topbar button),

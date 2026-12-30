@@ -163,31 +163,31 @@ Some components have specific behavior:
 - All form controls (Input, Textarea, SearchInput, Select, Combobox, MultiSelect, DatePicker) use the same `13px` base text size, matching buttons and tabs; `mono` on Input/Textarea only switches the font family to Fira Code without shrinking it. Compact selects remain `12px`. Fira Code's x-height matches Inter at the same px (caps are about 4% lower), so inputs stay `13px`; only mono `Badge` text sits at `10.5px` against `10px` sans uppercase to optically equalize cap/digit height. `.tr-mono` inherits context size, so small annotations should use their metadata size rather than body text.
 - `PageHeader` is the standard main-area header: compact title, optional orange eyebrow, meta and actions; title and actions stay fixed at their final top position while content scrolls underneath. `description` is exposed through an info button left of the actions instead of visible prose. Local page actions stay inside its `actions` snippet. The `.tr-sticky-fade` utility masks the sticky background upward from its bottom edge only while `.is-stuck` is active; `stickyFade` toggles it only while the element is pinned at its sticky line, so the fade disappears as soon as the header is pushed away by following content (`PageHeader`, `SectionList`, `SidebarNav` titles).
 
-- `AppLayout` takes `sidebar` and `topbar` snippets around the rounded main panel; the brand row
-  stays fixed while only the sidebar content scrolls. The top bar is
-  mandatory, becomes the draggable OS title bar under `window-controls-overlay` (reserving
-  `env(titlebar-area-*)` and marking buttons and fields as `no-drag`), and always shows right-aligned
-  Sidebar, Settings and Theme icon buttons, followed by an optional `profile` snippet at the far right of app actions (before Wails window controls). Sidebar switches between the outlined and filled panel
-  icon without accent color; Settings calls `onsettings`; Theme cycles `auto → light → dark` with
-  Thought Keeper's half-circle auto glyph and defaults to system `auto`. The brand header is
-  configured with `brandIcon`, `brandName` and `brandSubline`; it is also a draggable window
-  titlebar region in Wails and maximizes on double-click when `onmaximize` is wired, and its static
-  icon keeps the same size and the same `12px` horizontal gutter in the sidebar and in the topbar
-  fallback. The collapsed rail (`collapsible`, bindable `collapsed`, optional `persistKey` for
-  `localStorage` persistence, default width `50px` plus the 4px frame gap) is sized to center it
-  beneath the topbar. `SidebarNav` stays usable
-  while collapsed by rendering each entry as its icon or a first-letter placeholder; hovering or
-  focusing an entry shows its label as a flyout to the right. A positive count becomes a small accent
-  marker dot on the icon in collapsed mode, while the flyout keeps the numeric value. Any layout instance measures its own box with `ResizeObserver`, so embedded previews respond too.
-  Between `mobileBreakpoint` (`640px`) and `narrowBreakpoint` (`960px`) the sidebar is forced into its
-  fixed collapsed rail; its brand icon stays in the rail while the brand text moves into the top bar.
-  At or below `mobileBreakpoint`, with `navItems` / `activeNav` / `onnavselect` supplied, the sidebar
-  is hidden, the full-size brand moves into the top bar, and `BottomNav` sits outside the rounded
-  frame on the outer shell without a separator and with up to 8 icon-only items. The top-bar brand
-  text is hidden only when the measured space left by the action elements is too small, never merely
-  because the sidebar is collapsed or a `topbar` snippet exists. More than 8 items show 7
-  plus an overflow context menu that adopts the active hidden item's icon and highlighting; clicking it
-  opens the remaining labeled items above the bar. Without `navItems`, narrow layouts keep the collapsed
+- `AppLayout` takes `sidebar` and `topbar` snippets around the rounded main panel. The top bar is
+  one full-width row above both the sidebar and the panel, and is mandatory. It becomes the draggable
+  OS title bar under `window-controls-overlay` (reserving `env(titlebar-area-*)` and marking buttons
+  and fields as `no-drag`), and always shows the brand at left plus right-aligned Sidebar, Settings
+  and Theme icon buttons, followed by an optional `profile` snippet at the far right of app actions
+  (before Wails window controls). Sidebar switches between the outlined and filled panel icon without
+  accent color; Settings calls `onsettings`; Theme cycles `auto → light → dark` with Thought Keeper's
+  half-circle auto glyph and defaults to system `auto`. The brand is configured with `brandIcon`,
+  `brandName` and `brandSubline`; its 30px icon starts at `x=12` and its text at `x=52` in every
+  layout, including expanded, collapsed, mobile and no-sidebar layouts. The brand never moves with
+  the sidebar, and the topbar double-click maximizes when `onmaximize` is wired. The brand text is
+  hidden when the measured space left by the topbar action elements, profile, window controls and
+  fixed topbar snippet content is too small; the icon stays visible. The collapsed rail
+  (`collapsible`, bindable `collapsed`, optional `persistKey` for `localStorage` persistence, default
+  width `50px` plus the 4px frame gap) sits below the topbar and centers its navigation icons.
+  `SidebarNav` stays usable while collapsed by rendering each entry as its icon or a first-letter
+  placeholder; hovering or focusing an entry shows its label as a flyout to the right. A positive
+  count becomes a small accent marker dot on the icon in collapsed mode, while the flyout keeps the
+  numeric value. Any layout instance measures its own box with `ResizeObserver`, so embedded previews
+  respond too. Between `mobileBreakpoint` (`640px`) and `narrowBreakpoint` (`960px`) the sidebar is
+  forced into its fixed collapsed rail; at or below `mobileBreakpoint`, with `navItems` / `activeNav` /
+  `onnavselect` supplied, the sidebar is hidden and `BottomNav` sits outside the rounded frame on the
+  outer shell without a separator and with up to 8 icon-only items. More than 8 items show 7 plus an
+  overflow context menu that adopts the active hidden item's icon and highlighting; clicking it opens
+  the remaining labeled items above the bar. Without `navItems`, narrow layouts keep the collapsed
   rail fallback.
   For Wails apps, the topbar also acts as a custom frameless titlebar: pass `windowControls`,
   `maximized`, `onminimize`, `onmaximize` and `onclose`; the topbar sets `--wails-draggable: drag`
