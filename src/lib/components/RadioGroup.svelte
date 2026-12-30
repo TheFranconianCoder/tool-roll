@@ -55,6 +55,7 @@
     }
 
     .tr-radio {
+        position: relative;
         display: inline-flex;
         align-items: center;
         gap: 8px;
