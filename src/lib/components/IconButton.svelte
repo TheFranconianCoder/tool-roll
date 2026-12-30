@@ -8,6 +8,7 @@
         variant?: 'ghost' | 'bordered' | 'danger';
         size?: 'sm' | 'md';
         active?: boolean;
+        marker?: boolean;
         loading?: boolean;
         disabled?: boolean;
         onclick?: (event: MouseEvent) => void;
@@ -19,6 +20,7 @@
         variant = 'ghost',
         size = 'md',
         active = false,
+        marker = false,
         loading = false,
         disabled = false,
         onclick,
@@ -44,6 +46,9 @@
             <span class="tr-icon-btn__dot"></span>
         </span>
     {/if}
+    {#if marker}
+        <span class="tr-icon-btn__marker" aria-hidden="true"></span>
+    {/if}
 </button>
 
 <style>
@@ -59,6 +64,8 @@
         border: 1px solid transparent;
         border-radius: var(--tr-radius-sm);
         background: transparent;
+        --tr-icon-btn-marker-ring: 0 0 0 2px
+            var(--tr-icon-btn-marker-surface, var(--tr-bg-elevated));
         color: var(--tr-muted);
         vertical-align: middle;
         cursor: pointer;
@@ -72,6 +79,7 @@
         width: 25px;
         height: 25px;
         --tr-icon-btn-dot-size: 3px;
+        --tr-icon-btn-marker-inset: 3px;
     }
 
     .tr-icon-btn__icon {
@@ -82,6 +90,18 @@
 
     .tr-icon-btn__icon.is-busy {
         opacity: 0;
+    }
+
+    .tr-icon-btn__marker {
+        position: absolute;
+        top: var(--tr-icon-btn-marker-inset, 5px);
+        right: var(--tr-icon-btn-marker-inset, 5px);
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--tr-accent);
+        box-shadow: var(--tr-icon-btn-marker-ring);
+        pointer-events: none;
     }
 
     .tr-icon-btn__spinner {
@@ -126,6 +146,7 @@
 
     .tr-icon-btn:hover:not(:disabled) {
         background: var(--tr-bg-hover);
+        --tr-icon-btn-marker-ring: 0 0 0 2px var(--tr-bg-hover);
         color: var(--tr-ink);
     }
 
@@ -135,6 +156,7 @@
     }
 
     .tr-icon-btn--bordered {
+        --tr-icon-btn-marker-surface: var(--tr-bg-elevated);
         border-color: var(--tr-line);
         background: var(--tr-bg-elevated);
     }
@@ -145,11 +167,17 @@
 
     .tr-icon-btn--danger:hover:not(:disabled) {
         background: var(--tr-danger-soft);
+        --tr-icon-btn-marker-ring:
+            0 0 0 2px var(--tr-danger-soft),
+            0 0 0 2px var(--tr-icon-btn-marker-surface, var(--tr-bg-elevated));
         color: var(--tr-danger);
     }
 
     .tr-icon-btn.is-active {
         background: var(--tr-accent-soft);
+        --tr-icon-btn-marker-ring:
+            0 0 0 2px var(--tr-accent-soft),
+            0 0 0 2px var(--tr-icon-btn-marker-surface, var(--tr-bg-elevated));
         color: var(--tr-accent);
     }
 

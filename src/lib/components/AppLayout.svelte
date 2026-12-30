@@ -26,6 +26,7 @@
         mobileBreakpoint?: number;
         theme?: ThemeMode;
         onsettings?: () => void;
+        settingsMarker?: boolean;
         onthemechange?: (mode: ThemeMode) => void;
         windowControls?: boolean;
         maximized?: boolean;
@@ -61,6 +62,7 @@
         mobileBreakpoint = 640,
         theme = $bindable('auto'),
         onsettings,
+        settingsMarker = false,
         onthemechange,
         windowControls = false,
         maximized = false,
@@ -360,6 +362,7 @@
                 <IconButton
                     icon="settings"
                     label="Settings"
+                    marker={settingsMarker}
                     disabled={!onsettings}
                     onclick={() => onsettings?.()}
                 />
@@ -519,6 +522,7 @@
         min-height: 0;
         padding: 8px var(--tr-app-brand-gutter) 8px;
         overflow: hidden;
+        --tr-icon-btn-marker-surface: var(--tr-bg-sidebar);
     }
 
     .tr-app-layout__sidebar--collapsed {
@@ -620,6 +624,7 @@
         margin: var(--tr-app-frame-padding) var(--tr-app-frame-padding) 0;
         padding: 4px 6px 4px calc(var(--tr-app-brand-gutter) - var(--tr-app-frame-padding));
         --wails-draggable: drag;
+        --tr-icon-btn-marker-surface: var(--tr-bg-sidebar);
         user-select: none;
     }
 

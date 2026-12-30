@@ -132,6 +132,7 @@
         border: 0;
         border-radius: var(--tr-radius-sm);
         background: transparent;
+        --tr-sidebar-nav-item-bg: var(--tr-bg-sidebar);
         color: var(--tr-ink-2);
         font-family: inherit;
         font-size: 13px;
@@ -147,11 +148,13 @@
 
     .tr-sidebar-nav__item:hover:not(:disabled):not(.is-disabled) {
         background: var(--tr-bg-hover);
+        --tr-sidebar-nav-item-bg: var(--tr-bg-hover);
         color: var(--tr-ink);
     }
 
     .tr-sidebar-nav__item.is-active {
         background: var(--tr-bg-active);
+        --tr-sidebar-nav-item-bg: var(--tr-bg-active);
         color: var(--tr-ink);
         font-weight: 550;
     }
@@ -288,12 +291,8 @@
         height: 6px;
         border-radius: 50%;
         background: var(--tr-accent);
-        box-shadow: 0 0 0 2px var(--tr-bg-sidebar);
+        box-shadow: 0 0 0 2px var(--tr-sidebar-nav-item-bg);
         pointer-events: none;
-    }
-
-    :global(.tr-app-layout__sidebar--collapsed) .tr-sidebar-nav__item.is-active .tr-sidebar-nav__marker {
-        box-shadow: 0 0 0 2px var(--tr-bg-active);
     }
 
     :global(.tr-app-layout__sidebar--collapsed) .tr-sidebar-nav__item.is-active .tr-sidebar-nav__placeholder {

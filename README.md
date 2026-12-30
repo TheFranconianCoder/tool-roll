@@ -160,6 +160,7 @@ Some components have specific behavior:
 - Theme presets: `applyThemePreset('studio' | 'windows' | 'macos' | 'linux' | 'fjord' | 'moss' | 'sakura' | 'ultraviolet' | 'citron')` sets `data-theme-preset` on the root (or a custom container) and `themePresets` lists names and descriptions. `studio` is the default warm-paper/graphite/signal-orange theme; `windows`, `macos` and `linux` cover familiar native-desktop neutrals, and the remaining presets add additional color variants; every preset ships light and dark tokens and works inside nested previews. The demo `Themes` section shows all variants and lets you select one live.
 - App text is not selectable by default (`user-select: none` on the root body) so desktop-like UIs do not highlight labels during drags. Inputs, textareas, selects, `contenteditable` regions, `.tr-selectable`, plus `CodeBlock`, `DiffView` and `LogLine` explicitly opt back into text selection. Add the `tr-selectable` class to any copyable region.
 - `Button` and `IconButton` keep their exact layout while `loading`: the label and icon stay in flow (visually hidden) and three centered pulsing activity dots overlay them, so size and position never shift. Callers must not swap the label for a busy string (for example "Syncing…"); keep the normal label stable and let the overlay show progress.
+- `IconButton` accepts `marker` for a small accent dot in its top-right corner, for example an available update. Its opaque ring follows the current button surface and state: `--tr-bg-elevated` by default, `--tr-bg-hover` on hover, and a layered tint for active or danger hover. Containers can set `--tr-icon-btn-marker-surface`; `AppLayout` does so for the topbar and sidebar and exposes `settingsMarker` for its built-in Settings button.
 - All form controls (Input, Textarea, SearchInput, Select, Combobox, MultiSelect, DatePicker) use the same `13px` base text size, matching buttons and tabs; `mono` on Input/Textarea only switches the font family to Fira Code without shrinking it. Compact selects remain `12px`. Fira Code's x-height matches Inter at the same px (caps are about 4% lower), so inputs stay `13px`; only mono `Badge` text sits at `10.5px` against `10px` sans uppercase to optically equalize cap/digit height. `.tr-mono` inherits context size, so small annotations should use their metadata size rather than body text.
 - `PageHeader` is the standard main-area header: compact title, optional orange eyebrow, meta and actions; title and actions stay fixed at their final top position while content scrolls underneath. `description` is exposed through an info button left of the actions instead of visible prose. Local page actions stay inside its `actions` snippet. The `.tr-sticky-fade` utility masks the sticky background upward from its bottom edge only while `.is-stuck` is active; `stickyFade` toggles it only while the element is pinned at its sticky line, so the fade disappears as soon as the header is pushed away by following content (`PageHeader`, `SectionList`, `SidebarNav` titles).
 
@@ -169,7 +170,8 @@ Some components have specific behavior:
   and fields as `no-drag`), and always shows the brand at left plus right-aligned Sidebar, Settings
   and Theme icon buttons, followed by an optional `profile` snippet at the far right of app actions
   (before Wails window controls). Sidebar switches between the outlined and filled panel icon without
-  accent color; Settings calls `onsettings`; Theme cycles `auto → light → dark` with Thought Keeper's
+  accent color; Settings calls `onsettings` and shows its accent update marker when `settingsMarker`
+  is true; Theme cycles `auto → light → dark` with Thought Keeper's
   half-circle auto glyph and defaults to system `auto`. The brand is configured with `brandIcon`,
   `brandName` and `brandSubline`; its 30px icon starts at `x=12` and its text at `x=52` in every
   layout, including expanded, collapsed, mobile and no-sidebar layouts. The brand never moves with
@@ -181,8 +183,10 @@ Some components have specific behavior:
   `SidebarNav` stays usable while collapsed by rendering each entry as its icon or a first-letter
   placeholder; hovering or focusing an entry shows its label as a flyout to the right. A positive
   count becomes a small accent marker dot on the icon in collapsed mode, while the flyout keeps the
-  numeric value. Any layout instance measures its own box with `ResizeObserver`, so embedded previews
-  respond too. Between `mobileBreakpoint` (`640px`) and `narrowBreakpoint` (`960px`) the sidebar is
+  numeric value. The same marker appears on `BottomNav` items; its opaque ring follows the item's
+  default, hover or active surface so it always matches the tile behind the icon. Any layout instance
+  measures its own box with `ResizeObserver`, so embedded previews respond too. Between
+  `mobileBreakpoint` (`640px`) and `narrowBreakpoint` (`960px`) the sidebar is
   forced into its fixed collapsed rail; at or below `mobileBreakpoint`, with `navItems` / `activeNav` /
   `onnavselect` supplied, the sidebar is hidden and `BottomNav` sits outside the rounded frame on the
   outer shell without a separator and with up to 8 icon-only items. More than 8 items show 7 plus an

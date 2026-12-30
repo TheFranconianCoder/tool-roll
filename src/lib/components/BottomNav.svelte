@@ -326,6 +326,7 @@
         border: 0;
         border-radius: var(--tr-radius-sm);
         background: transparent;
+        --tr-bottom-nav-marker-ring: 0 0 0 2px var(--tr-bg-sidebar);
         color: var(--tr-muted);
         font-family: inherit;
         font-size: 10px;
@@ -342,12 +343,16 @@
     .tr-bottom-nav__item:hover:not(:disabled):not(.is-disabled),
     .tr-bottom-nav__overflow.is-open {
         background: var(--tr-bg-hover);
+        --tr-bottom-nav-marker-ring: 0 0 0 2px var(--tr-bg-hover);
         color: var(--tr-ink);
     }
 
     .tr-bottom-nav__item.is-active,
     .tr-bottom-nav__item.is-active:hover:not(:disabled):not(.is-disabled) {
         background: var(--tr-accent-soft);
+        --tr-bottom-nav-marker-ring:
+            0 0 0 2px var(--tr-accent-soft),
+            0 0 0 2px var(--tr-bg-sidebar);
         color: var(--tr-accent);
     }
 
@@ -402,7 +407,7 @@
         height: 6px;
         border-radius: 50%;
         background: var(--tr-accent);
-        box-shadow: 0 0 0 2px var(--tr-bg-sidebar);
+        box-shadow: var(--tr-bottom-nav-marker-ring);
         pointer-events: none;
     }
 

@@ -899,6 +899,9 @@ export function completeRoutine(routine: Routine): boolean {
                                 <Tooltip text="Settings">
                                     <IconButton icon="settings" label="Settings" active />
                                 </Tooltip>
+                                <Tooltip text="Settings · update available">
+                                    <IconButton icon="settings" label="Settings, update available" marker />
+                                </Tooltip>
                                 <IconButton icon="trash" label="Delete" variant="danger" />
                                 <IconButton icon="more" label="More" size="sm" />
                                 <IconButton icon="refresh" label="Refreshing" variant="bordered" loading />
@@ -1097,6 +1100,7 @@ export function completeRoutine(routine: Routine): boolean {
                             mobileNavLabel="Turnus workspace"
                             bind:theme={theme}
                             onsettings={openSettings}
+                            settingsMarker
                         >
                             {#snippet sidebar()}
                                 <div class="demo-app-sidebar">
