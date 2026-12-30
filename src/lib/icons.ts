@@ -1,7 +1,7 @@
 export const icons = {
     search: '<circle cx="10.56" cy="10.56" r="6.72"/><path d="m15.3 15.3 4.2 4.2"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
-    minimize: '<path d="M5 12h14"/>',
+    minimize: '<path d="M5 15h14"/>',
     minus: '<path d="M5 12h14"/>',
     undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
     maximize: '<rect x="5" y="5" width="14" height="14" rx="1.5"/>',
