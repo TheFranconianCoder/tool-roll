@@ -8,6 +8,8 @@ html,
 body {
     height: 100%;
     margin: 0;
+    overflow: clip;
+    overscroll-behavior: none;
 }
 
 html {
@@ -509,6 +511,14 @@ section.tr-card.demo-sidebar-nav-card {
     margin: 0;
 }
 
+.demo-tabs-scroll {
+    margin-top: 16px;
+}
+
+.demo-tabs-scroll .demo-kicker {
+    margin-bottom: 8px;
+}
+
 .virt-row {
     display: flex;
     align-items: center;
@@ -751,5 +761,31 @@ section.tr-card.demo-sidebar-nav-card {
 
     .demo-theme-grid {
         grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Touch phone keeps the topbar command as an icon-only 48px target. */
+html[data-tr-form='phone'] .demo-topbar__command {
+    width: 44px;
+    padding: 0;
+}
+
+html[data-tr-form='phone'] .demo-topbar__command-label {
+    display: none;
+}
+
+html[data-tr-input='touch'] .demo-section__head {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+}
+
+html[data-tr-input='touch'] .demo-section__head h2 {
+    font-size: 18px;
+}
+
+@media (max-width: 760px) {
+    .demo-section__head {
+        flex-wrap: wrap;
+        gap: 4px 10px;
     }
 }

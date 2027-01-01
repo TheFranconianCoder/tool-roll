@@ -113,9 +113,11 @@
             color 0.14s var(--tr-ease);
     }
 
-    .tr-pagination__btn:hover:not(:disabled):not(.is-active) {
-        background: var(--tr-bg-hover);
-        color: var(--tr-ink);
+    @media (hover: hover) {
+        .tr-pagination__btn:hover:not(:disabled):not(.is-active) {
+            background: var(--tr-bg-hover);
+            color: var(--tr-ink);
+        }
     }
 
     .tr-pagination__btn.is-active {
@@ -145,4 +147,23 @@
         line-height: 1;
         user-select: none;
     }
+
+    :global(html[data-tr-input='touch']) .tr-pagination {
+        gap: 4px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-pagination__btn {
+        min-width: 44px;
+        height: 44px;
+        padding: 0 8px;
+        border-radius: var(--tr-radius);
+        font-size: 14px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-pagination__ellipsis {
+        min-width: 24px;
+        height: 44px;
+        font-size: 14px;
+    }
+
 </style>

@@ -150,8 +150,10 @@
         cursor: pointer;
     }
 
-    .tr-multiselect__trigger:hover:not(:disabled) {
-        border-color: var(--tr-faint);
+    @media (hover: hover) {
+        .tr-multiselect__trigger:hover:not(:disabled) {
+            border-color: var(--tr-faint);
+        }
     }
 
     .tr-multiselect__trigger.is-open,
@@ -169,7 +171,9 @@
     .tr-multiselect__summary {
         flex: 1;
         min-width: 0;
+        overflow: hidden;
         white-space: nowrap;
+        text-overflow: ellipsis;
     }
 
     .tr-multiselect__summary.is-placeholder {
@@ -219,6 +223,7 @@
         flex-direction: column;
         gap: 1px;
         overflow-y: auto;
+        overscroll-behavior: contain;
         padding: 4px;
     }
 
@@ -241,11 +246,18 @@
         cursor: pointer;
     }
 
-    .tr-multiselect__option:hover,
     .tr-multiselect__option:focus-visible {
         outline: none;
         background: var(--tr-bg-hover);
         color: var(--tr-ink);
+    }
+
+    @media (hover: hover) {
+        .tr-multiselect__option:hover {
+            outline: none;
+            background: var(--tr-bg-hover);
+            color: var(--tr-ink);
+        }
     }
 
     .tr-multiselect__option.is-selected {
@@ -279,4 +291,42 @@
         font-family: var(--tr-font-mono);
         font-size: 10.5px;
     }
+
+    :global(html[data-tr-input='touch']) .tr-multiselect__trigger {
+        gap: 9px;
+        height: var(--tr-touch-control-height);
+        padding: 0 12px;
+        font-size: 15px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-multiselect__count {
+        min-width: 22px;
+        height: 22px;
+        padding: 0 6px;
+        font-size: 12px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-multiselect__list {
+        gap: 2px;
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+
+    :global(html[data-tr-input='touch']) .tr-multiselect__option {
+        gap: 12px;
+        min-height: var(--tr-touch-row-height);
+        padding: 10px 12px;
+        border-radius: var(--tr-radius-sm);
+        font-size: 15px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-multiselect__check {
+        width: 22px;
+        height: 22px;
+        border-radius: 5px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-multiselect__meta {
+        font-size: 12px;
+    }
+
 </style>

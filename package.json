@@ -1,6 +1,6 @@
 {
     "name": "tool-roll",
-    "version": "0.8.1",
+    "version": "0.9.0",
     "description": "Svelte component library for dense, keyboard-first tool UIs.",
     "license": "MPL-2.0",
     "author": "The Franconian Coder",
@@ -22,7 +22,7 @@
         "shiki"
     ],
     "type": "module",
-    "packageManager": "pnpm@11.13.1",
+    "packageManager": "pnpm@12.31.0",
     "files": [
         "src"
     ],

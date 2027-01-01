@@ -340,14 +340,28 @@
             color 0.12s var(--tr-ease);
     }
 
-    .tr-bottom-nav__item:hover:not(:disabled):not(.is-disabled),
     .tr-bottom-nav__overflow.is-open {
         background: var(--tr-bg-hover);
         --tr-bottom-nav-marker-ring: 0 0 0 2px var(--tr-bg-hover);
         color: var(--tr-ink);
     }
 
-    .tr-bottom-nav__item.is-active,
+    @media (hover: hover) {
+        .tr-bottom-nav__item:hover:not(:disabled):not(.is-disabled) {
+            background: var(--tr-bg-hover);
+            --tr-bottom-nav-marker-ring: 0 0 0 2px var(--tr-bg-hover);
+            color: var(--tr-ink);
+        }
+    }
+
+    .tr-bottom-nav__item.is-active {
+        background: var(--tr-accent-soft);
+        --tr-bottom-nav-marker-ring:
+            0 0 0 2px var(--tr-accent-soft),
+            0 0 0 2px var(--tr-bg-sidebar);
+        color: var(--tr-accent);
+    }
+
     .tr-bottom-nav__item.is-active:hover:not(:disabled):not(.is-disabled) {
         background: var(--tr-accent-soft);
         --tr-bottom-nav-marker-ring:
@@ -417,6 +431,7 @@
         gap: 1px;
         padding: 4px;
         overflow-y: auto;
+        overscroll-behavior: contain;
     }
 
     .tr-bottom-nav__menu-item {
@@ -438,9 +453,11 @@
         cursor: pointer;
     }
 
-    .tr-bottom-nav__menu-item:hover:not(:disabled):not(.is-disabled) {
-        background: var(--tr-bg-hover);
-        color: var(--tr-ink);
+    @media (hover: hover) {
+        .tr-bottom-nav__menu-item:hover:not(:disabled):not(.is-disabled) {
+            background: var(--tr-bg-hover);
+            color: var(--tr-ink);
+        }
     }
 
     .tr-bottom-nav__menu-item.is-active {
@@ -495,6 +512,68 @@
         display: inline-flex;
         flex: none;
         color: var(--tr-accent);
+    }
+
+    :global(html[data-tr-input='touch']) .tr-bottom-nav {
+        height: calc(var(--tr-touch-bottom-nav-height, 60px) + env(safe-area-inset-bottom, 0px));
+        padding-right: max(8px, env(safe-area-inset-right, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        padding-left: max(8px, env(safe-area-inset-left, 0px));
+    }
+
+    :global(html[data-tr-input='touch']) .tr-bottom-nav--icons {
+        padding-top: 4px;
+        padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+    }
+
+    :global(html[data-tr-input='touch']) .tr-bottom-nav__list {
+        gap: 4px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-bottom-nav__item {
+        gap: 3px;
+        min-height: var(--tr-touch-target);
+        padding: 4px 4px;
+        border-radius: var(--tr-radius);
+        font-size: 11px;
+        line-height: 1.1;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-bottom-nav__icon,
+    :global(html[data-tr-input='touch']) .tr-bottom-nav__placeholder {
+        width: 22px;
+        height: 22px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-bottom-nav__icon :global(svg) {
+        width: 22px;
+        height: 22px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-bottom-nav__label {
+        font-size: 11px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-bottom-nav__menu {
+        gap: 2px;
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+
+    :global(html[data-tr-input='touch']) .tr-bottom-nav__menu-item {
+        gap: 12px;
+        min-height: var(--tr-touch-row-height);
+        padding: 8px 12px;
+        border-radius: var(--tr-radius-sm);
+        font-size: 15px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-bottom-nav__menu-icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-bottom-nav__menu-count {
+        font-size: 12px;
     }
 
     @media (prefers-reduced-motion: reduce) {

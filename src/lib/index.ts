@@ -62,6 +62,19 @@ export { default as Toolbar } from './components/Toolbar.svelte';
 export { default as Tooltip } from './components/Tooltip.svelte';
 export { default as VirtualList } from './components/VirtualList.svelte';
 export { computeLayerPosition, type LayerOptions, type LayerPosition } from './floating';
+export {
+    detectInputProfile,
+    getInputProfile,
+    inputProfile,
+    inputProfileLabel,
+    setInputProfileOverride,
+    trackInputProfile,
+    type InputFormFactor,
+    type InputPrimary,
+    type InputProfile,
+    type InputProfileOverride,
+    type WindowSizeClass,
+} from './input.svelte';
 export { icons, type IconName } from './icons';
 export { highlightCode, type SyntaxLanguage } from './syntax';
 export {

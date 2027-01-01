@@ -95,13 +95,17 @@
         color: var(--tr-ink-2);
     }
 
-    .tr-toggle:hover:not(:disabled) {
-        background: var(--tr-bg-hover);
-        color: var(--tr-ink);
+    @media (hover: hover) {
+        .tr-toggle:hover:not(:disabled) {
+            background: var(--tr-bg-hover);
+            color: var(--tr-ink);
+        }
     }
 
-    .tr-toggle--outline:hover:not(:disabled) {
-        border-color: var(--tr-faint);
+    @media (hover: hover) {
+        .tr-toggle--outline:hover:not(:disabled) {
+            border-color: var(--tr-faint);
+        }
     }
 
     .tr-toggle.is-pressed {
@@ -126,4 +130,31 @@
         justify-content: center;
         flex: none;
     }
+
+    :global(html[data-tr-input='touch']) .tr-toggle {
+        position: relative;
+        gap: 6px;
+        min-height: var(--tr-touch-button-height);
+        height: var(--tr-touch-button-height);
+        padding: 0 14px;
+        font-size: 14px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-toggle::after {
+        content: '';
+        position: absolute;
+        inset: -3px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-toggle--sm {
+        min-height: var(--tr-touch-button-height-sm);
+        height: var(--tr-touch-button-height-sm);
+        padding: 0 11px;
+        font-size: 13px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-toggle--sm::after {
+        inset: -4px;
+    }
+
 </style>

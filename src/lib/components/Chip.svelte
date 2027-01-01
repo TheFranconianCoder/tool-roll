@@ -72,10 +72,12 @@
         cursor: pointer;
     }
 
-    button.tr-chip:hover {
-        border-color: var(--tr-line-strong);
-        background: var(--tr-bg-hover);
-        color: var(--tr-ink);
+    @media (hover: hover) {
+        button.tr-chip:hover {
+            border-color: var(--tr-line-strong);
+            background: var(--tr-bg-hover);
+            color: var(--tr-ink);
+        }
     }
 
     button.tr-chip:focus-visible {
@@ -142,4 +144,26 @@
         font-variant-numeric: tabular-nums;
         opacity: 0.65;
     }
+
+    :global(html[data-tr-input='touch']) .tr-chip {
+        height: 26px;
+        padding: 0 10px;
+        font-size: 12.5px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-chip--mono {
+        font-size: 11.5px;
+    }
+
+    :global(html[data-tr-input='touch']) button.tr-chip {
+        min-height: 44px;
+        height: auto;
+        padding: 0 14px;
+        font-size: 14px;
+    }
+
+    :global(html[data-tr-input='touch']) button.tr-chip.tr-chip--mono {
+        font-size: 13px;
+    }
+
 </style>

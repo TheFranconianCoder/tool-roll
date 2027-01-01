@@ -108,8 +108,10 @@
         position: absolute;
         top: 0;
         bottom: 0;
+        box-sizing: border-box;
         display: flex;
         flex-direction: column;
+        min-width: 0;
         max-width: calc(100vw - 32px);
         border: 1px solid var(--tr-line);
         background: var(--tr-bg-elevated);
@@ -167,6 +169,7 @@
 
     .tr-drawer__body {
         flex: 1;
+        min-width: 0;
         min-height: 0;
         overflow-y: auto;
         padding: 16px 20px 20px;
@@ -195,8 +198,70 @@
         }
     }
 
+    @keyframes tr-drawer-sheet-in {
+        from {
+            opacity: 0;
+            transform: translateY(18px);
+        }
+    }
+
+    :global(html[data-tr-input='touch']) .tr-drawer__head {
+        padding: 18px 62px 12px 20px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-drawer__head :global(.tr-icon-btn) {
+        top: 6px;
+        right: 6px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-drawer__head h2 {
+        font-size: 18px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-drawer__head p {
+        font-size: 13.5px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-drawer__body {
+        padding: 16px 20px 20px;
+        font-size: 15px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-drawer__foot {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 12px 16px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-drawer__foot :global(.tr-btn) {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+
+    :global(html[data-tr-form='phone']) .tr-drawer-overlay {
+        display: flex;
+        align-items: flex-end;
+        bottom: var(--tr-keyboard-inset, 0px);
+    }
+
+    :global(html[data-tr-form='phone']) .tr-drawer {
+        position: relative;
+        top: auto;
+        right: auto;
+        bottom: auto;
+        left: auto;
+        width: 100% !important;
+        max-width: 100%;
+        max-height: calc(100dvh - var(--tr-window-chrome-height, 0px) - 8px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        border: 0;
+        border-radius: var(--tr-touch-sheet-radius) var(--tr-touch-sheet-radius) 0 0;
+        animation: tr-drawer-sheet-in 0.2s var(--tr-ease);
+    }
+
     @media (prefers-reduced-motion: reduce) {
-        .tr-drawer {
+        .tr-drawer,
+        :global(html[data-tr-form='phone']) .tr-drawer {
             animation: none;
         }
     }

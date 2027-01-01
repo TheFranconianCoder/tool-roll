@@ -146,10 +146,12 @@
             color 0.14s var(--tr-ease);
     }
 
-    .tr-sidebar-nav__item:hover:not(:disabled):not(.is-disabled) {
-        background: var(--tr-bg-hover);
-        --tr-sidebar-nav-item-bg: var(--tr-bg-hover);
-        color: var(--tr-ink);
+    @media (hover: hover) {
+        .tr-sidebar-nav__item:hover:not(:disabled):not(.is-disabled) {
+            background: var(--tr-bg-hover);
+            --tr-sidebar-nav-item-bg: var(--tr-bg-hover);
+            color: var(--tr-ink);
+        }
     }
 
     .tr-sidebar-nav__item.is-active {
@@ -304,7 +306,6 @@
         display: inline-flex;
     }
 
-    :global(.tr-app-layout__sidebar--collapsed) .tr-sidebar-nav__item:hover .tr-sidebar-nav__flyout,
     :global(.tr-app-layout__sidebar--collapsed) .tr-sidebar-nav__item:focus-visible .tr-sidebar-nav__flyout {
         opacity: 1;
         visibility: visible;
@@ -312,9 +313,51 @@
         transform: translate(0, -50%);
     }
 
+    @media (hover: hover) {
+        :global(.tr-app-layout__sidebar--collapsed) .tr-sidebar-nav__item:hover .tr-sidebar-nav__flyout {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translate(0, -50%);
+        }
+    }
+
     @media (prefers-reduced-motion: reduce) {
         .tr-sidebar-nav__flyout {
             transition: none;
         }
     }
+
+    :global(html[data-tr-input='touch']) .tr-sidebar-nav__title {
+        padding: 6px 10px 8px;
+        font-size: 11.5px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-sidebar-nav__list {
+        gap: 2px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-sidebar-nav__item {
+        gap: 12px;
+        min-height: var(--tr-touch-row-height);
+        padding: 10px 10px;
+        border-radius: var(--tr-radius);
+        font-size: 15px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-sidebar-nav__icon :global(svg) {
+        width: 20px;
+        height: 20px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-sidebar-nav__count {
+        font-size: 12px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-sidebar-nav__placeholder {
+        width: 24px;
+        height: 24px;
+        font-size: 12px;
+    }
+
 </style>

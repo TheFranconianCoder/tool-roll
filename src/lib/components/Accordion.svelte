@@ -104,8 +104,10 @@
         cursor: pointer;
     }
 
-    .tr-accordion__trigger:hover:not(:disabled) {
-        background: var(--tr-bg-hover);
+    @media (hover: hover) {
+        .tr-accordion__trigger:hover:not(:disabled) {
+            background: var(--tr-bg-hover);
+        }
     }
 
     .tr-accordion__trigger:focus-visible {
@@ -160,4 +162,27 @@
             transition: none;
         }
     }
+
+    :global(html[data-tr-input='touch']) .tr-accordion__trigger {
+        gap: 14px;
+        min-height: var(--tr-touch-row-height);
+        padding: 14px 16px;
+        font-size: 15px;
+        line-height: 1.3;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-accordion__heading {
+        gap: 4px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-accordion__description {
+        font-size: 13px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-accordion__panel {
+        padding: 0 16px 16px;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
 </style>

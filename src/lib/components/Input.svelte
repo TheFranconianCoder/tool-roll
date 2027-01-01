@@ -45,7 +45,7 @@
     {disabled}
     {readonly}
     {autocomplete}
-    class={`tr-control tr-input ${invalid ? 'is-invalid' : ''} ${mono ? 'is-mono' : ''} ${className}`}
+    class={`tr-control tr-input ${invalid ? 'is-invalid' : ''} ${mono ? 'is-mono' : ''} ${readonly ? 'is-readonly' : ''} ${className}`}
     value={value}
     oninput={handleInput}
     aria-invalid={invalid || undefined}
@@ -56,4 +56,10 @@
         height: 34px;
         padding: 0 10px;
     }
+
+    :global(html[data-tr-input='touch']) input.tr-input {
+        height: var(--tr-touch-control-height);
+        padding: 0 12px;
+    }
+
 </style>

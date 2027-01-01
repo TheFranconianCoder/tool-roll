@@ -95,8 +95,10 @@
         border-bottom: 0;
     }
 
-    .tr-table tbody tr:hover td {
-        background: var(--tr-bg-hover);
+    @media (hover: hover) {
+        .tr-table tbody tr:hover td {
+            background: var(--tr-bg-hover);
+        }
     }
 
     .tr-table--dense th,
@@ -109,4 +111,37 @@
         color: var(--tr-muted);
         text-align: center;
     }
+
+    :global(html[data-tr-input='touch']) .tr-table-wrap {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-table {
+        font-size: 14px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-table caption {
+        padding: 12px 14px;
+        font-size: 13px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-table th {
+        padding: 10px 14px;
+        font-size: 12px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-table td {
+        padding: 12px 14px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-table--dense th,
+    :global(html[data-tr-input='touch']) .tr-table--dense td {
+        padding: 10px 12px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-table__empty {
+        padding: 24px 14px;
+        font-size: 14px;
+    }
+
 </style>

@@ -54,4 +54,17 @@
     .tr-field__message--error {
         color: var(--tr-danger);
     }
+
+    :global(html[data-tr-input='touch']) .tr-field {
+        gap: 6px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-field__label {
+        font-size: 14px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-field__message {
+        font-size: 13px;
+    }
+
 </style>

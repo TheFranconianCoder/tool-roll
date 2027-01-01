@@ -65,7 +65,10 @@
 
 <style>
     .tr-code {
+        box-sizing: border-box;
+        width: 100%;
         min-width: 0;
+        max-width: 100%;
         overflow: hidden;
         border: 1px solid var(--tr-line);
         border-radius: var(--tr-radius);
@@ -110,9 +113,11 @@
         cursor: pointer;
     }
 
-    .tr-code__copy:hover {
-        background: var(--tr-bg-hover);
-        color: var(--tr-ink);
+    @media (hover: hover) {
+        .tr-code__copy:hover {
+            background: var(--tr-bg-hover);
+            color: var(--tr-ink);
+        }
     }
 
     .tr-code__copy:focus-visible {
@@ -121,6 +126,8 @@
     }
 
     .tr-code__pre {
+        box-sizing: border-box;
+        max-width: 100%;
         margin: 0;
         padding: 11px 12px;
         overflow-x: auto;
@@ -134,4 +141,37 @@
     .tr-code__pre :global(.tr-syn-precision) {
         text-rendering: geometricPrecision;
     }
+
+    :global(html[data-tr-input='touch']) .tr-code {
+        border-radius: var(--tr-radius-lg);
+    }
+
+    :global(html[data-tr-input='touch']) .tr-code__head {
+        gap: 8px;
+        padding: 6px 8px 6px 14px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-code__title {
+        font-size: 13px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-code__language {
+        font-size: 12px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-code__copy {
+        gap: 6px;
+        height: 44px;
+        padding: 0 12px;
+        border-radius: var(--tr-radius-sm);
+        font-size: 13px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-code__pre {
+        padding: 12px 14px;
+        font-size: 13.5px;
+        line-height: 1.65;
+        -webkit-overflow-scrolling: touch;
+    }
+
 </style>

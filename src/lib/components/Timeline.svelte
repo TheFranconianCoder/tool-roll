@@ -124,4 +124,28 @@
         font-size: 12.5px;
         line-height: 1.55;
     }
+
+    :global(html[data-tr-input='touch']) .tr-timeline {
+        --tr-timeline-line-height: 22px;
+        --tr-timeline-marker-size: 12px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-timeline__item {
+        padding: 0 0 18px 24px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-timeline__title {
+        font-size: 15px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-timeline__meta {
+        font-size: 12px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-timeline__description {
+        margin-top: 4px;
+        font-size: 14px;
+        line-height: 1.55;
+    }
+
 </style>

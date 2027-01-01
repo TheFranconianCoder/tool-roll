@@ -106,13 +106,28 @@
         cursor: pointer;
     }
 
-    .tr-search__clear:hover {
-        background: var(--tr-bg-hover);
-        color: var(--tr-ink);
+    @media (hover: hover) {
+        .tr-search__clear:hover {
+            background: var(--tr-bg-hover);
+            color: var(--tr-ink);
+        }
     }
 
     .tr-search__clear:focus-visible {
         outline: 2px solid var(--tr-accent);
         outline-offset: 1px;
     }
+
+    :global(html[data-tr-input='touch']) input.tr-search__input {
+        height: var(--tr-touch-control-height);
+        padding: 0 44px 0 38px;
+        font-size: var(--tr-touch-input-font-size);
+    }
+
+    :global(html[data-tr-input='touch']) .tr-search__clear {
+        right: 2px;
+        width: 44px;
+        height: 44px;
+    }
+
 </style>

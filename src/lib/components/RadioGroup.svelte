@@ -129,4 +129,32 @@
         font-size: 11.5px;
         line-height: 1.4;
     }
+
+    :global(html[data-tr-input='touch']) .tr-radio-group {
+        gap: 4px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-radio {
+        gap: 12px;
+        min-height: var(--tr-touch-row-height);
+        padding: 4px 0;
+        font-size: 15px;
+        line-height: 1.3;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-radio__dot {
+        width: 22px;
+        height: 22px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-radio__dot::after {
+        width: 10px;
+        height: 10px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-radio__description {
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
 </style>

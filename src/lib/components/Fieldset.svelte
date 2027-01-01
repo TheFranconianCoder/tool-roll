@@ -45,4 +45,22 @@
         flex-direction: column;
         gap: 8px;
     }
+
+    :global(html[data-tr-input='touch']) .tr-fieldset {
+        padding: 14px 16px 16px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-fieldset legend {
+        font-size: 14.5px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-fieldset__description {
+        margin-bottom: 12px;
+        font-size: 13.5px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-fieldset__body {
+        gap: 12px;
+    }
+
 </style>

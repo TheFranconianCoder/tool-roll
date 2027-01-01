@@ -160,6 +160,7 @@
         inset: var(--tr-window-chrome-height, 0px) 0 0 0;
         display: grid;
         place-items: center;
+        min-width: 0;
         padding: 16px;
         overscroll-behavior: contain;
     }
@@ -177,8 +178,11 @@
     .tr-dialog {
         position: relative;
         z-index: 1;
+        box-sizing: border-box;
         display: flex;
         flex-direction: column;
+        min-width: 0;
+        max-width: 100%;
         max-height: calc(100dvh - var(--tr-window-chrome-height, 0px) - 40px);
         border: 1px solid var(--tr-line);
         border-radius: var(--tr-radius);
@@ -223,6 +227,7 @@
     }
 
     .tr-dialog__body {
+        min-width: 0;
         min-height: 0;
         overflow: auto;
         overscroll-behavior: contain;
@@ -247,8 +252,67 @@
         }
     }
 
+    @keyframes tr-dialog-sheet-in {
+        from {
+            opacity: 0;
+            transform: translateY(18px);
+        }
+    }
+
+    :global(html[data-tr-input='touch']) .tr-dialog__head {
+        padding: 18px 62px 12px 20px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-dialog__head :global(.tr-icon-btn) {
+        top: 6px;
+        right: 6px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-dialog__head h2 {
+        font-size: 18px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-dialog__head p {
+        font-size: 13.5px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-dialog__body {
+        padding: 6px 20px 20px;
+        font-size: 15px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-dialog__foot {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 12px 16px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-dialog__foot :global(.tr-btn) {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+
+    :global(html[data-tr-form='phone']) .tr-overlay {
+        place-items: end stretch;
+        bottom: var(--tr-keyboard-inset, 0px);
+        padding: 0;
+    }
+
+    :global(html[data-tr-form='phone']) .tr-dialog {
+        width: 100% !important;
+        max-width: 100%;
+        max-height: calc(100dvh - var(--tr-window-chrome-height, 0px) - 8px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        border-right: 0;
+        border-bottom: 0;
+        border-left: 0;
+        border-radius: var(--tr-touch-sheet-radius) var(--tr-touch-sheet-radius) 0 0;
+        animation: tr-dialog-sheet-in 0.2s var(--tr-ease);
+    }
+
     @media (prefers-reduced-motion: reduce) {
-        .tr-dialog {
+        .tr-dialog,
+        :global(html[data-tr-form='phone']) .tr-dialog {
             animation: none;
         }
     }

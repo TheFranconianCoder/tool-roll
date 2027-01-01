@@ -1,6 +1,7 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
 
+    import { inputProfile } from '../input.svelte';
     import { onDismissTooltips } from '../tooltipEvents';
 
     interface Props {
@@ -53,6 +54,16 @@
     }
 
     let suppressHover = false;
+    let longPressTimer: ReturnType<typeof setTimeout> | undefined;
+    let longPressStart: { x: number; y: number } | null = null;
+
+    function clearLongPress(): void {
+        if (longPressTimer !== undefined) {
+            clearTimeout(longPressTimer);
+            longPressTimer = undefined;
+        }
+        longPressStart = null;
+    }
 
     function show(): void {
         if (!text.trim()) return;
@@ -61,12 +72,37 @@
     }
 
     function hide(): void {
+        clearLongPress();
         visible = false;
     }
 
     function onMouseEnter(): void {
-        if (suppressHover) return;
+        if (suppressHover || !inputProfile.hover) return;
         show();
+    }
+
+    // Touch has no hover. A long press reveals the same hint and keeps it
+    // visible until the next pointerdown, Escape or overlay dismissal.
+    function onPointerDown(event: PointerEvent): void {
+        if (event.pointerType !== 'touch') return;
+        clearLongPress();
+        longPressStart = { x: event.clientX, y: event.clientY };
+        longPressTimer = setTimeout(() => {
+            longPressTimer = undefined;
+            if (!longPressStart) return;
+            show();
+        }, 450);
+    }
+
+    function onPointerMove(event: PointerEvent): void {
+        if (event.pointerType !== 'touch' || !longPressStart) return;
+        if (Math.hypot(event.clientX - longPressStart.x, event.clientY - longPressStart.y) > 10) {
+            clearLongPress();
+        }
+    }
+
+    function onPointerEnd(): void {
+        clearLongPress();
     }
 
     function onFocusIn(event: FocusEvent): void {
@@ -76,7 +112,7 @@
     }
 
     function onAnchorPointerMove(): void {
-        if (!suppressHover) return;
+        if (!suppressHover || !inputProfile.hover) return;
         suppressHover = false;
         show();
     }
@@ -137,7 +173,13 @@
     bind:this={anchor}
     onmouseenter={onMouseEnter}
     onmouseleave={hide}
-    onpointermove={onAnchorPointerMove}
+    onpointerdown={onPointerDown}
+    onpointermove={(event) => {
+        onPointerMove(event);
+        onAnchorPointerMove();
+    }}
+    onpointerup={onPointerEnd}
+    onpointercancel={onPointerEnd}
     onfocusin={onFocusIn}
     onfocusout={hide}
 >
@@ -184,6 +226,14 @@
     .tr-tooltip.is-visible {
         opacity: 1;
         visibility: visible;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-tooltip {
+        max-width: min(300px, calc(100vw - 24px));
+        padding: 6px 9px;
+        border-radius: var(--tr-radius);
+        font-size: 13px;
+        line-height: 1.35;
     }
 
     @media (prefers-reduced-motion: reduce) {

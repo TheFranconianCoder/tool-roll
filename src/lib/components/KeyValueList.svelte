@@ -74,4 +74,18 @@
             gap: 2px;
         }
     }
+
+    :global(html[data-tr-input='touch']) .tr-kv__row {
+        gap: 4px 14px;
+        padding: 12px 14px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-kv dt {
+        font-size: 13px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-kv dd {
+        font-size: 14px;
+    }
+
 </style>

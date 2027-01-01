@@ -7,7 +7,7 @@
   <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white" alt="TypeScript 7"></a>
   <a href="https://vite.dev"><img src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white" alt="Vite 8"></a>
   <a href="https://shiki.style"><img src="https://img.shields.io/badge/Shiki-4-1e1e1e" alt="Shiki 4"></a>
-  <a href="https://pnpm.io"><img src="https://img.shields.io/badge/pnpm-11-F69220?logo=pnpm&logoColor=white" alt="pnpm 11"></a>
+  <a href="https://pnpm.io"><img src="https://img.shields.io/badge/pnpm-12-F69220?logo=pnpm&logoColor=white" alt="pnpm 12"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MPL--2.0-blue" alt="MPL-2.0"></a>
   <a href="https://thefranconiancoder.github.io/tool-roll/"><img src="https://img.shields.io/badge/demo-GitHub%20Pages-fb923c" alt="Demo"></a>
 </p>
@@ -22,8 +22,9 @@ independent of routines, logs, Git and vaults. It provides the visual and intera
 warm paper backgrounds in light mode, deep graphite in dark mode, one functional signal-orange accent,
 compact controls and monospaced system data.
 
-> **Status:** **v0.8.1 (foundational layer).** 63 components, a typed set of 77 icons, light / dark /
-> auto theme tokens, a runnable demo catalog, a framed `AppLayout` with a custom title bar and a
+> **Status:** **v0.9.0 (touch and mobile foundations).** 63 components, a typed set of 77 icons,
+> light / dark / auto theme tokens, an input profile with touch-ready sizing and keyboard-aware
+> mobile shells, a runnable demo catalog, a framed `AppLayout` with a custom title bar and a
 > Shiki-powered `CodeBlock`. Svelte is the only peer dependency; the library imports no Wails,
 > Capacitor, Syncraft or application-specific runtime.
 
@@ -70,8 +71,8 @@ and its token stylesheet from `tool-roll`.
 
 ## Quick start
 
-Requirements: **Node 26.9+** and **pnpm 11+** (or run `mise install` to use the pinned
-Node 26.13.0 / pnpm 11.13.1 versions).
+Requirements: **Node 26.9+** and **pnpm 12+** (or run `mise install` to use the pinned
+Node 26.13.0 / pnpm 12.31.0 versions).
 
 ```bash
 pnpm install
@@ -100,7 +101,7 @@ Install Tool Roll directly from GitHub into an existing Svelte 5 + Vite project,
 repository or publishing to npm. Pin a release tag so installs stay reproducible:
 
 ```bash
-pnpm add github:TheFranconianCoder/tool-roll#v0.8.1
+pnpm add github:TheFranconianCoder/tool-roll#v0.9.0
 ```
 
 The same specifier works with `npm install`, `yarn add` and `bun add`; any Git ref works (tag, branch
@@ -137,6 +138,42 @@ trackWindowControls(); // enable the custom title bar when window-controls-overl
 `applyTheme` sets `data-theme` on the document root. `AppLayout` also tracks window controls on
 mount, but calling `trackWindowControls()` before mounting gives the top bar its titlebar geometry on
 the first paint.
+
+### Input profile and touch layout
+
+Touch is an input capability, not a window width. Tool Roll tracks pointer, hover, screen and
+viewport facts and publishes them on the document root; importing the package starts tracking
+automatically and `trackInputProfile()` is safe to call again.
+
+```ts
+import { inputProfile, setInputProfileOverride } from 'tool-roll';
+
+inputProfile.primary;     // 'touch' | 'pointer'
+inputProfile.touch;       // any coarse pointer or touch digitizer
+inputProfile.hover;       // primary input hovers with a fine pointer
+inputProfile.formFactor;  // 'phone' | 'tablet' | 'desktop', from input + shortest screen side
+inputProfile.size;        // 'compact' | 'medium' | 'expanded', from viewport width
+```
+
+The profile is written as `data-tr-input`, `data-tr-touch`, `data-tr-hover`, `data-tr-form` and
+`data-tr-size` on `document.documentElement`. `primary` is `touch` when the primary pointer is coarse
+and cannot hover; a PC with a small window stays `pointer`/`desktop`, while a touch tablet keeps
+`tablet` independently of its viewport width. A phone is a touch-primary device whose shortest screen
+side is under 600 CSS px or whose user agent reports a phone (`userAgentData.mobile` or a mobile
+Android/iPhone UA), which protects against WebViews that report physical screen pixels. The profile
+is re-applied on mount, focus return and the next animation frame so mobile browsers that settle
+viewport metrics late still render the shell without a manual refresh. `setInputProfileOverride({
+primary: 'touch', touch: true, hover: false, formFactor: 'phone' })` forces the profile for tests,
+demos and embedded previews; pass `null` to restore detection.
+
+Touch profiles use 48px hit targets (`--tr-touch-target`, `--tr-touch-control-height`,
+`--tr-touch-row-height`), compact 42px buttons with 40/44px small/large variants and 44px icon
+buttons whose transparent `::after` expansion preserves the 48px hit area, 16px form text, safe-area
+padding and `@media (hover: hover)` only hover effects. `AppLayout` uses the bottom navigation for
+touch phones in any orientation, keeps the expanded sidebar for touch tablets, and renders phone
+frames edge to edge. On touch phones
+`Dialog`, `Drawer`, `Popover`, `SelectMenu` and `CommandPalette` open as bottom sheets or full-screen
+surfaces; `Tooltip` opens on a long press instead of hover. `AppLayout` is a normal-flow CSS grid sized with `100vh`/`100dvh`; the footer is a regular grid row and the main area scrolls internally. Only while the soft keyboard is open (`innerHeight - visualViewport.height > 120`) the standalone shell temporarily anchors to the visible rectangle (`position: fixed; top: visualViewport.offsetTop; height: visualViewport.height`) and returns to normal CSS when the keyboard closes. Keep the plain viewport meta without `interactive-widget` (`width=device-width, initial-scale=1, user-scalable=no`); `interactive-widget=resizes-content` made Android Chrome report the large viewport behind its bottom toolbar on first load. Edge-to-edge hosts can add `viewport-fit=cover` and handle the safe-area insets.
 
 ---
 
@@ -192,7 +229,10 @@ Some components have specific behavior:
   outer shell without a separator and with up to 8 icon-only items. More than 8 items show 7 plus an
   overflow context menu that adopts the active hidden item's icon and highlighting; clicking it opens
   the remaining labeled items above the bar. Without `navItems`, narrow layouts keep the collapsed
-  rail fallback.
+  rail fallback. The input profile overlays this: touch-primary phones use the bottom navigation in
+  landscape too and get labels when at most five destinations exist, while touch-primary tablets
+  keep the expanded sidebar and hide the sidebar collapse toggle. Touch topbars are 48px, touch
+  frames and bottom navigation carry safe-area padding, and phone frames are edge to edge.
   For Wails apps, the topbar also acts as a custom frameless titlebar: pass `windowControls`,
   `maximized`, `onminimize`, `onmaximize` and `onclose`; the topbar sets `--wails-draggable: drag`
   while buttons opt out with `no-drag`. The top-level shell publishes the topbar height as
@@ -204,6 +244,7 @@ Some components have specific behavior:
   normal and toggle to square without border via `.wails-frameless-maximised` when maximized or fullscreen. The demo
   catalog uses matching sidebar icons, with a `grid` icon for Overview. `AppLayout` renders the scroll-to-top FAB
   once the main panel scrolls past 160px (disable with `scrollToTop={false}`).
+- `Combobox` is the single searchable selection field: a pure autosuggest on desktop (the input field is the live filter, opening focuses it directly, the anchored list contains only options) and a trigger plus unfocused bottom sheet on touch-primary devices with the filter input above the options; tapping it raises the keyboard. `SelectMenu` is a plain select without an integrated filter. `allowCustom` offers an explicit `Use “…”` option and Enter commits free text.
 - Never use native browser alerts or dialogs (`window.alert`, `window.confirm`, `window.prompt`); use `ConfirmDialog`, `Dialog`, `Alert` or `toast` from Tool Roll.
 - Closing `Dialog`, `ConfirmDialog` or `Drawer` releases focus with the unmounted panel instead of refocusing the trigger. `Tooltip` shows on keyboard focus only for `:focus-visible` and hides on pointerdown, click, Escape and overlay open/close; closing a modal therefore leaves neither a focused trigger nor a stale trigger tooltip.
 - `Stat` is an outlined elevated tile by default; inside a `Card` it becomes a borderless muted-background tile (`--tr-bg-muted`) filling its grid cell. The Card body sets these shared tile tokens and `AppLayout` resets them at the app level so embedded app previews inside a demo card keep the default `Stat` styling. `Stat` supports `labelPosition="below"` for value-first metric tiles. Put `Stat` or `StatusTile` elements in `StatGrid` (for example `columns={4}` or `columns={3}`) to span the full width of a `Card`; 4-column grids collapse to two columns on narrow viewports and 3-column grids collapse to one below 560px. `StatusTile` renders an inline tone dot, count and uppercase label.
@@ -240,7 +281,7 @@ Each tone has a fixed meaning:
 | `accent` | Pending user action, unsaved change, or transition | update available, unsaved changes, new manifest, starting/stopping |
 
 Typography: human-readable status and classification labels use the default sans face (uppercase).
-Set `mono` only for literal machine data such as versions, identifiers, or tool references (`v0.8.1`,
+Set `mono` only for literal machine data such as versions, identifiers, or tool references (`v0.9.0`,
 `mise:node`); mono badges preserve case and must not be used for prose. Keep versions and status
 separate: render a status badge (`Running`, `Installed`) plus the version as `tr-mono` text instead
 of mixing both in a single badge. When an entity has both, ownership/integration badges (`info`) come
@@ -267,6 +308,10 @@ The key values derive from the studio palette:
 - **Inter** for interface text and **Fira Code** for system data
 - `AppLayout` background tokens: sidebar and shell use `--tr-bg-sidebar`, the rounded main panel uses
   `--tr-bg`, and cards use `--tr-bg-elevated`
+- Touch tokens: `--tr-touch-target`, `--tr-touch-target-sm`, `--tr-touch-button-height`,
+  `--tr-touch-button-height-sm`, `--tr-touch-button-height-lg`, `--tr-touch-icon-button-size`,
+  `--tr-touch-control-height`, `--tr-touch-row-height`, `--tr-touch-gap`, `--tr-touch-font-size`,
+  `--tr-touch-input-font-size`, `--tr-touch-bottom-nav-height` and `--tr-touch-sheet-radius`
 
 `tool-roll.css` loads Inter Variable and Fira Code (latin 400 and 600) from its bundled
 `@fontsource` dependencies and applies `--tr-font-sans` to `body` and theme containers, so hosts

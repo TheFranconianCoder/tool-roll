@@ -117,4 +117,22 @@
         gap: 8px;
         flex: none;
     }
+
+    :global(html[data-tr-input='touch']) .tr-page-header {
+        gap: 12px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-page-header__eyebrow {
+        margin-bottom: 6px;
+        font-size: 12px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-page-header h1 {
+        font-size: clamp(22px, 5vw, 26px);
+    }
+
+    :global(html[data-tr-input='touch']) .tr-page-header__actions {
+        gap: 10px;
+    }
+
 </style>

@@ -82,4 +82,20 @@
         text-overflow: ellipsis;
         text-transform: uppercase;
     }
+
+    :global(html[data-tr-input='touch']) .tr-status-tile {
+        gap: 8px;
+        min-height: 40px;
+        padding: 8px 12px;
+        border-radius: var(--tr-radius);
+    }
+
+    :global(html[data-tr-input='touch']) .tr-status-tile__value {
+        font-size: 15px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-status-tile__label {
+        font-size: 11px;
+    }
+
 </style>

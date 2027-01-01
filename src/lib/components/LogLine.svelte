@@ -81,4 +81,20 @@
         flex: 1;
         min-width: 0;
     }
+
+    :global(html[data-tr-input='touch']) .tr-logline {
+        gap: 10px;
+        padding: 6px 12px;
+        font-size: 13px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-logline__time {
+        font-size: 11.5px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-logline__level {
+        width: 42px;
+        font-size: 10.5px;
+    }
+
 </style>

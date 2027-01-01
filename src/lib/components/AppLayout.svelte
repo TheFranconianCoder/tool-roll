@@ -5,6 +5,7 @@
     import Icon from './Icon.svelte';
     import IconButton from './IconButton.svelte';
     import Tooltip from './Tooltip.svelte';
+    import { inputProfile, trackInputProfile } from '../input.svelte';
     import { applyTheme, nextTheme, themeIcon, themeLabel, type ThemeMode } from '../theme';
     import type { NavItem } from '../types';
     import { trackWindowControls } from '../windowControls';
@@ -82,9 +83,10 @@
         children,
     }: Props = $props();
 
-    let narrow = $state(false);
-    let mobile = $state(false);
+    let layoutWidth = $state<number | null>(null);
     let storedStateReady = $state(false);
+    let keyboardViewport = $state<{ top: number; height: number } | null>(null);
+
     let showScrollToTop = $state(false);
     let mainElement: HTMLElement | undefined = $state();
     let rootElement: HTMLDivElement | undefined = $state();
@@ -120,9 +122,29 @@
     const brandMaxWidth = 228;
 
     const hasSidebar = $derived(Boolean(sidebar));
+    const touchPrimary = $derived(inputProfile.primary === 'touch');
+    const phone = $derived(touchPrimary && inputProfile.formFactor === 'phone');
+    const narrow = $derived(
+        layoutWidth !== null && layoutWidth <= narrowBreakpoint && !touchPrimary
+    );
+    const mobile = $derived(
+        (layoutWidth !== null && layoutWidth <= mobileBreakpoint) || phone
+    );
     const mobileNav = $derived(mobile && Boolean(navItems?.length));
     const showSidebar = $derived(hasSidebar && !mobileNav);
-    const isCollapsed = $derived(showSidebar && collapsible && (collapsed || narrow));
+    // Touch tablets keep the expanded sidebar: a collapsed icon rail relies on
+    // hover flyouts and has no touch path to labels. A phone without navItems
+    // keeps the narrow fallback rail.
+    const forcedRail = $derived(mobile && !mobileNav);
+    const touchTabletSidebar = $derived(touchPrimary && !forcedRail);
+    const showSidebarToggle = $derived(hasSidebar && !mobileNav && !touchPrimary);
+    const isCollapsed = $derived(
+        showSidebar &&
+            collapsible &&
+            !touchTabletSidebar &&
+            (collapsed || narrow || forcedRail)
+    );
+    const bottomNavLabels = $derived(touchPrimary && (navItems?.length ?? 0) <= 5);
     const hasBrand = $derived(Boolean(brandIcon || brandName || brandSubline));
     const hasBrandText = $derived(Boolean(brandName || brandSubline));
     const showBrandText = $derived(hasBrandText && brandTextFits);
@@ -188,6 +210,8 @@
         brandTextElement;
         brandName;
         brandSubline;
+        inputProfile.primary;
+        inputProfile.formFactor;
         syncTopbarBrand();
     });
 
@@ -196,9 +220,7 @@
         // Measure the layout's own box, not the viewport, so embedded previews
         // and narrow panes collapse at the same breakpoint as standalone windows.
         const sync = (): void => {
-            const width = rootElement?.getBoundingClientRect().width ?? window.innerWidth;
-            narrow = width <= narrowBreakpoint;
-            mobile = width <= mobileBreakpoint;
+            layoutWidth = rootElement?.getBoundingClientRect().width ?? window.innerWidth;
         };
         sync();
         const observer =
@@ -240,12 +262,61 @@
             if (stored !== null) collapsed = stored;
         }
         storedStateReady = true;
+        trackInputProfile();
+
+        // Only while the soft keyboard is open (the visual viewport becomes
+        // much shorter than the window), anchor the standalone shell to the
+        // visible rectangle above the keyboard. Normal layout remains plain
+        // CSS grid again as soon as the keyboard closes.
+        const syncKeyboardViewport = (): void => {
+            if (height) return;
+            const viewport = window.visualViewport;
+            const open = Boolean(viewport && window.innerHeight - viewport.height > 120);
+            if (!viewport || !open) {
+                whenKeyboardClosed();
+                return;
+            }
+            const top = Math.round(viewport.offsetTop);
+            const nextHeight = Math.round(viewport.height);
+            const keyboardInset = Math.max(
+                0,
+                Math.round(window.innerHeight - (viewport.offsetTop + viewport.height))
+            );
+            document.documentElement.style.setProperty(
+                '--tr-keyboard-inset',
+                `${keyboardInset}px`
+            );
+            if (keyboardViewport?.top === top && keyboardViewport?.height === nextHeight) return;
+            keyboardViewport = { top, height: nextHeight };
+        };
+        const whenKeyboardClosed = (): void => {
+            document.documentElement.style.setProperty('--tr-keyboard-inset', '0px');
+            if (keyboardViewport !== null) keyboardViewport = null;
+        };
+        const onWindowResize = (): void => {
+            sync();
+            syncKeyboardViewport();
+        };
+        window.removeEventListener('resize', sync);
+        window.addEventListener('resize', onWindowResize, { passive: true });
+        window.addEventListener('orientationchange', syncKeyboardViewport);
+        window.addEventListener('pageshow', syncKeyboardViewport);
+        window.visualViewport?.addEventListener('resize', syncKeyboardViewport);
+        window.visualViewport?.addEventListener('scroll', syncKeyboardViewport);
+        syncKeyboardViewport();
+
         return () => {
             observer?.disconnect();
             chromeObserver?.disconnect();
             topbarObserver?.disconnect();
-            window.removeEventListener('resize', sync);
+            window.removeEventListener('resize', onWindowResize);
             window.removeEventListener('resize', syncChromeHeight);
+            window.removeEventListener('orientationchange', syncKeyboardViewport);
+            window.removeEventListener('pageshow', syncKeyboardViewport);
+            window.visualViewport?.removeEventListener('resize', syncKeyboardViewport);
+            window.visualViewport?.removeEventListener('scroll', syncKeyboardViewport);
+            keyboardViewport = null;
+            document.documentElement.style.removeProperty('--tr-keyboard-inset');
             if (ownsChromeHeight) {
                 document.documentElement.style.removeProperty('--tr-window-chrome-height');
             }
@@ -305,8 +376,8 @@
 
 <div
     bind:this={rootElement}
-    class={`tr-app-layout ${showSidebar ? 'tr-app-layout--has-sidebar' : ''} ${isCollapsed ? 'tr-app-layout--sidebar-collapsed' : ''} ${topbar ? 'tr-app-layout--has-topbar' : ''} ${mobileNav ? 'tr-app-layout--mobile-nav' : ''} ${className}`}
-    style={`--tr-app-sidebar-width: ${sidebarWidth}; --tr-app-sidebar-collapsed-width: ${sidebarCollapsedWidth}${height ? `; height: ${height}` : ''}`}
+    class={`tr-app-layout ${showSidebar ? 'tr-app-layout--has-sidebar' : ''} ${isCollapsed ? 'tr-app-layout--sidebar-collapsed' : ''} ${topbar ? 'tr-app-layout--has-topbar' : ''} ${mobileNav ? 'tr-app-layout--mobile-nav' : ''} ${touchPrimary ? 'tr-app-layout--touch' : ''} ${phone ? 'tr-app-layout--phone' : ''} ${touchPrimary && inputProfile.formFactor === 'tablet' ? 'tr-app-layout--tablet' : ''} ${className}`}
+    style={`--tr-app-sidebar-width: ${sidebarWidth}; --tr-app-sidebar-collapsed-width: ${sidebarCollapsedWidth}${height ? `; height: ${height}` : ''}${keyboardViewport ? `; position: fixed; top: ${keyboardViewport.top}px; right: 0; left: 0; height: ${keyboardViewport.height}px` : ''}`}
 >
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <header
@@ -348,7 +419,7 @@
             {/if}
         </div>
         <div class="tr-app-layout__topbar-actions">
-            {#if hasSidebar && !mobileNav}
+            {#if showSidebarToggle}
                 <Tooltip text={sidebarToggleLabel}>
                     <IconButton
                         icon={isCollapsed ? 'panel-left' : 'panel-left-filled'}
@@ -438,7 +509,7 @@
                 items={navItems}
                 active={activeNav}
                 ariaLabel={mobileNavLabel}
-                showLabels={false}
+                showLabels={bottomNavLabels}
                 onselect={onnavselect}
             />
         </div>
@@ -458,6 +529,12 @@
 </div>
 
 <style>
+    :global(html:has(.tr-app-layout)),
+    :global(body:has(.tr-app-layout)) {
+        overflow: clip;
+        overscroll-behavior: none;
+    }
+
     .tr-app-layout {
         display: grid;
         isolation: isolate;
@@ -484,6 +561,8 @@
         --tr-stat-radius: var(--tr-radius);
         --tr-stat-bg: var(--tr-bg-elevated);
     }
+
+
 
     .tr-app-layout--has-sidebar {
         grid-template-columns: var(--tr-app-sidebar-width, 248px) minmax(0, 1fr);
@@ -512,6 +591,7 @@
     .tr-app-layout--mobile-nav .tr-app-layout__frame {
         padding-bottom: 0;
     }
+
 
     .tr-app-layout__sidebar {
         grid-area: sidebar;
@@ -676,9 +756,11 @@
             color 0.14s var(--tr-ease);
     }
 
-    .tr-app-layout__window-btn:hover {
-        background: var(--tr-bg-hover);
-        color: var(--tr-ink);
+    @media (hover: hover) {
+        .tr-app-layout__window-btn:hover {
+            background: var(--tr-bg-hover);
+            color: var(--tr-ink);
+        }
     }
 
     .tr-app-layout__window-btn:focus-visible {
@@ -686,9 +768,11 @@
         outline-offset: -2px;
     }
 
-    .tr-app-layout__window-btn.is-close:hover {
-        background: color-mix(in srgb, var(--tr-danger) 16%, transparent);
-        color: var(--tr-danger);
+    @media (hover: hover) {
+        .tr-app-layout__window-btn.is-close:hover {
+            background: color-mix(in srgb, var(--tr-danger) 16%, transparent);
+            color: var(--tr-danger);
+        }
     }
 
     .tr-app-layout__topbar-start {
@@ -821,15 +905,119 @@
         box-shadow: none;
     }
 
-    .tr-app-layout__scroll-top :global(.tr-icon-btn:hover:not(:disabled)) {
-        border-color: var(--tr-accent);
-        color: var(--tr-accent);
+    @media (hover: hover) {
+        .tr-app-layout__scroll-top :global(.tr-icon-btn:hover:not(:disabled)) {
+            border-color: var(--tr-accent);
+            color: var(--tr-accent);
+        }
     }
 
     .tr-app-layout--mobile-nav .tr-app-layout__scroll-top {
         bottom: calc(66px + env(safe-area-inset-bottom, 0px));
     }
 
+    /* Touch profile: larger targets, safe areas and phone bottom-sheet chrome.
+       The input profile comes from data-tr-input/data-tr-form, independently of
+       the window width classes above. */
+    .tr-app-layout--touch {
+        --tr-app-topbar-height: 48px;
+        --tr-app-brand-gutter: 14px;
+    }
+
+    .tr-app-layout--touch .tr-app-layout__topbar {
+        gap: 6px;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
+    .tr-app-layout--touch .tr-app-layout__topbar-actions {
+        gap: 4px;
+    }
+
+    .tr-app-layout--touch .tr-app-layout__profile {
+        margin-left: 0;
+    }
+
+    :global(html[data-tr-input='touch']:not([data-wco='1'])) .tr-app-layout__topbar {
+        box-sizing: border-box;
+        height: calc(var(--tr-app-topbar-height, 48px) + env(safe-area-inset-top, 0px));
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-right: calc(6px + env(safe-area-inset-right, 0px));
+        padding-bottom: 0;
+        padding-left: calc(
+            var(--tr-app-brand-gutter) - var(--tr-app-frame-padding) +
+                env(safe-area-inset-left, 0px)
+        );
+    }
+
+    .tr-app-layout--touch .tr-app-layout__sidebar {
+        padding-right: max(var(--tr-app-brand-gutter), env(safe-area-inset-right, 0px));
+        padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+        padding-left: max(var(--tr-app-brand-gutter), env(safe-area-inset-left, 0px));
+    }
+
+    .tr-app-layout--touch .tr-app-layout__main {
+        -webkit-overflow-scrolling: touch;
+        scrollbar-gutter: auto;
+    }
+
+    /* Keep the scroll-to-top button circular; the touch IconButton rule
+       only rounds its corners, so this selector must out-rank it. */
+    .tr-app-layout--touch .tr-app-layout__scroll-top :global(.tr-icon-btn.tr-icon-btn) {
+        width: var(--tr-touch-icon-button-size);
+        height: var(--tr-touch-icon-button-size);
+        border-radius: 50%;
+    }
+
+    .tr-app-layout--touch .tr-app-layout__window-btn {
+        width: 40px;
+        height: 40px;
+    }
+
+    .tr-app-layout--phone {
+        --tr-app-frame-padding: 0px;
+        --tr-app-brand-gutter: 14px;
+    }
+
+    .tr-app-layout--phone .tr-app-layout__topbar {
+        margin: 0;
+    }
+
+    .tr-app-layout--phone .tr-app-layout__frame {
+        padding: 0;
+    }
+
+    .tr-app-layout--phone .tr-app-layout__panel {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .tr-app-layout--phone .tr-app-layout__main--md {
+        --tr-app-main-padding-top: 16px;
+        padding: 16px max(16px, env(safe-area-inset-right, 0px)) 24px
+            max(16px, env(safe-area-inset-left, 0px));
+    }
+
+    .tr-app-layout--phone .tr-app-layout__main--sm {
+        --tr-app-main-padding-top: 12px;
+        padding: 12px max(14px, env(safe-area-inset-right, 0px)) 20px
+            max(14px, env(safe-area-inset-left, 0px));
+    }
+
+    .tr-app-layout--phone .tr-app-layout__scroll-top {
+        right: max(16px, env(safe-area-inset-right, 0px));
+        bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    }
+
+    .tr-app-layout--phone.tr-app-layout--mobile-nav .tr-app-layout__scroll-top {
+        bottom: calc(var(--tr-touch-bottom-nav-height, 60px) + env(safe-area-inset-bottom, 0px) + 12px);
+    }
+
+    .tr-app-layout--touch .tr-app-layout__topbar-actions :global(.tr-icon-btn) {
+        width: var(--tr-touch-icon-button-size);
+        height: var(--tr-touch-icon-button-size);
+    }
 
     @media (prefers-reduced-motion: reduce) {
         .tr-app-layout--has-sidebar,

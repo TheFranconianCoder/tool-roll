@@ -59,8 +59,10 @@
         cursor: pointer;
     }
 
-    .tr-segmented__item:hover:not(:disabled) {
-        color: var(--tr-ink);
+    @media (hover: hover) {
+        .tr-segmented__item:hover:not(:disabled) {
+            color: var(--tr-ink);
+        }
     }
 
     .tr-segmented__item.is-active {
@@ -78,4 +80,20 @@
         opacity: 0.5;
         cursor: not-allowed;
     }
+
+    :global(html[data-tr-input='touch']) .tr-segmented {
+        max-width: 100%;
+        gap: 3px;
+        padding: 3px;
+        border-radius: var(--tr-radius);
+    }
+
+    :global(html[data-tr-input='touch']) .tr-segmented__item {
+        min-height: 42px;
+        height: 42px;
+        padding: 0 14px;
+        border-radius: var(--tr-radius-sm);
+        font-size: 14px;
+    }
+
 </style>

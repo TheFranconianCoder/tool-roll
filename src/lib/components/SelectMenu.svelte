@@ -11,8 +11,6 @@
         value?: string;
         options: SelectMenuOption[];
         placeholder?: string;
-        filterable?: boolean;
-        filterPlaceholder?: string;
         disabled?: boolean;
         compact?: boolean;
         invalid?: boolean;
@@ -25,8 +23,6 @@
         value = $bindable(''),
         options,
         placeholder = 'Select…',
-        filterable = false,
-        filterPlaceholder = 'Filter…',
         disabled = false,
         compact = false,
         invalid = false,
@@ -35,11 +31,10 @@
     }: Props = $props();
 
     let open = $state(false);
-    let query = $state('');
     let active = $state(0);
     let wrapper: HTMLDivElement | undefined = $state();
     let trigger: HTMLButtonElement | undefined = $state();
-    let filterEl: HTMLInputElement | undefined = $state();
+    let popoverEl: HTMLDivElement | undefined = $state();
     let popoverPosition = $state({
         left: 0,
         width: 0,
@@ -50,22 +45,29 @@
 
     const selected = $derived(options.find(option => option.value === value));
     const label = $derived(selected?.label ?? (value || placeholder));
-    const filtered = $derived.by(() => {
-        const needle = query.trim().toLowerCase();
-        if (!needle) return options;
-        return options.filter(option =>
-            `${option.label} ${option.meta ?? ''}`.toLowerCase().includes(needle)
-        );
-    });
 
     onMount(() => {
         const outside = (event: PointerEvent): void => {
             if (!open) return;
-            if (wrapper && event.target instanceof Node && wrapper.contains(event.target)) return;
+            const target = event.target;
+            if (target instanceof Node) {
+                if (wrapper?.contains(target)) return;
+                if (popoverEl?.contains(target)) return;
+            }
             close();
         };
         document.addEventListener('pointerdown', outside);
         return () => document.removeEventListener('pointerdown', outside);
+    });
+
+    // Portal the fixed listbox to <body> so it is not clipped by the shell.
+    $effect(() => {
+        const element = popoverEl;
+        if (!element) return;
+        document.body.appendChild(element);
+        return () => {
+            element.remove();
+        };
     });
 
     $effect(() => {
@@ -103,17 +105,12 @@
             return;
         }
         open = true;
-        query = '';
         active = 0;
-        void tick().then(() => {
-            updatePosition();
-            filterEl?.focus();
-        });
+        void tick().then(() => updatePosition());
     }
 
     function close(): void {
         open = false;
-        query = '';
         active = 0;
     }
 
@@ -139,7 +136,7 @@
         }
         if (event.key === 'ArrowDown') {
             event.preventDefault();
-            active = Math.min(filtered.length - 1, active + 1);
+            active = Math.min(options.length - 1, active + 1);
             return;
         }
         if (event.key === 'ArrowUp') {
@@ -149,7 +146,7 @@
         }
         if (event.key === 'Enter') {
             event.preventDefault();
-            const option = filtered[active] ?? filtered[0];
+            const option = options[active] ?? options[0];
             if (option) choose(option);
         }
     }
@@ -177,8 +174,10 @@
 
     {#if open}
         <div
+            bind:this={popoverEl}
             class="tr-select-menu__popover"
             role="listbox"
+            tabindex="-1"
             aria-label={ariaLabel || placeholder}
             style:left={`${popoverPosition.left}px`}
             style:width={`${popoverPosition.width}px`}
@@ -186,22 +185,8 @@
             style:top={popoverPosition.placement === 'bottom' ? `${popoverPosition.offset}px` : 'auto'}
             style:bottom={popoverPosition.placement === 'top' ? `${popoverPosition.offset}px` : 'auto'}
 >
-            {#if filterable}
-                <div class="tr-select-menu__search">
-                    <Icon name="search" size={13} />
-                    <input
-                        bind:this={filterEl}
-                        bind:value={query}
-                        placeholder={filterPlaceholder}
-                        spellcheck="false"
-                        aria-label={filterPlaceholder}
-                        onkeydown={keydown}
-                        oninput={() => (active = 0)}
-                    />
-                </div>
-            {/if}
             <div class="tr-select-menu__list">
-                {#each filtered as option, index (option.value)}
+                {#each options as option, index (option.value)}
                     <button
                         type="button"
                         role="option"
@@ -221,7 +206,7 @@
                         </span>
                     </button>
                 {/each}
-                {#if filtered.length === 0}
+                {#if options.length === 0}
                     <p class="tr-select-menu__empty">No options</p>
                 {/if}
             </div>
@@ -259,8 +244,10 @@
         font-size: 12px;
     }
 
-    .tr-select-menu__trigger:hover:not(:disabled) {
-        border-color: var(--tr-faint);
+    @media (hover: hover) {
+        .tr-select-menu__trigger:hover:not(:disabled) {
+            border-color: var(--tr-faint);
+        }
     }
 
     .tr-select-menu__trigger.is-open,
@@ -298,39 +285,17 @@
         display: flex;
         flex-direction: column;
         overflow: hidden;
+        overscroll-behavior: contain;
         border: 1px solid var(--tr-line);
         border-radius: var(--tr-radius-sm);
         background: var(--tr-bg-elevated);
         box-shadow: var(--tr-shadow-2);
     }
 
-    .tr-select-menu__search {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        padding: 7px 9px;
-        border-bottom: 1px solid var(--tr-line);
-        color: var(--tr-muted);
-    }
-
-    .tr-select-menu__search input {
-        flex: 1;
-        min-width: 0;
-        border: 0;
-        outline: none;
-        background: transparent;
-        color: var(--tr-ink);
-        font-family: inherit;
-        font-size: 12.5px;
-    }
-
-    .tr-select-menu__search input::placeholder {
-        color: var(--tr-faint);
-    }
-
     .tr-select-menu__list {
         min-height: 0;
         overflow-y: auto;
+        overscroll-behavior: contain;
         padding: 4px;
     }
 
@@ -392,5 +357,74 @@
         color: var(--tr-muted);
         font-size: 12px;
         text-align: center;
+    }
+
+    @keyframes tr-select-menu-sheet-in {
+        from {
+            opacity: 0;
+            transform: translateY(18px);
+        }
+    }
+
+    :global(html[data-tr-input='touch']) .tr-select-menu__trigger {
+        height: var(--tr-touch-control-height);
+        padding: 0 12px;
+        font-size: 15px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-select-menu.is-compact .tr-select-menu__trigger {
+        height: 44px;
+        font-size: 14px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-select-menu__list {
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+
+    :global(html[data-tr-input='touch']) .tr-select-menu__option {
+        grid-template-columns: minmax(0, 1fr) max-content 18px;
+        column-gap: 10px;
+        min-height: var(--tr-touch-row-height);
+        padding: 10px 12px;
+        border-radius: var(--tr-radius-sm);
+        font-size: 15px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-select-menu__meta {
+        font-size: 12px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-select-menu__check {
+        width: 18px;
+        height: 18px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-select-menu__empty {
+        padding: 16px 12px;
+        font-size: 14px;
+    }
+
+    :global(html[data-tr-form='phone']) .tr-select-menu__popover {
+        right: 0 !important;
+        bottom: var(--tr-keyboard-inset, 0px) !important;
+        left: 0 !important;
+        top: auto !important;
+        width: 100% !important;
+        max-height: min(
+            72dvh,
+            calc(100dvh - var(--tr-keyboard-inset, 0px) - var(--tr-window-chrome-height, 0px) - 24px)
+        ) !important;
+        border-right: 0;
+        border-bottom: 0;
+        border-left: 0;
+        border-radius: var(--tr-touch-sheet-radius) var(--tr-touch-sheet-radius) 0 0;
+        box-shadow: var(--tr-shadow-pop);
+        animation: tr-select-menu-sheet-in 0.2s var(--tr-ease);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        :global(html[data-tr-form='phone']) .tr-select-menu__popover {
+            animation: none;
+        }
     }
 </style>

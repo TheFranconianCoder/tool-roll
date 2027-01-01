@@ -108,4 +108,20 @@
     .tr-section-list__item {
         min-width: 0;
     }
+
+    :global(html[data-tr-input='touch']) .tr-section-list__header {
+        min-height: 42px;
+        padding: 10px 14px;
+        font-size: 12px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-section-list__count {
+        font-size: 11.5px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-section-list__items {
+        gap: 2px;
+        padding: 6px;
+    }
+
 </style>

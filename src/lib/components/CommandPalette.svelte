@@ -2,6 +2,7 @@
     import { tick } from 'svelte';
 
     import Icon from './Icon.svelte';
+    import IconButton from './IconButton.svelte';
     import Kbd from './Kbd.svelte';
     import Shortcut from './Shortcut.svelte';
     import type { CommandItem } from '../types';
@@ -116,6 +117,9 @@
                     onkeydown={onKeydown}
                 />
                 <Kbd>Esc</Kbd>
+                <span class="tr-palette__close">
+                    <IconButton icon="close" label="Close command palette" size="sm" onclick={onClose} />
+                </span>
             </div>
 
             <div class="tr-palette__list" bind:this={list}>
@@ -287,15 +291,96 @@
         font-size: 11px;
     }
 
+    .tr-palette__close {
+        display: none;
+        flex: none;
+    }
+
     @keyframes tr-palette-in {
         from {
             opacity: 0;
         }
     }
 
+    @keyframes tr-palette-sheet-in {
+        from {
+            opacity: 0;
+            transform: translateY(18px);
+        }
+    }
+
+    :global(html[data-tr-input='touch']) .tr-palette__search {
+        gap: 8px;
+        padding: 8px 8px 8px 14px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-palette__search > :global(.tr-kbd) {
+        display: none;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-palette__close {
+        display: inline-flex;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-palette__search input {
+        min-height: var(--tr-touch-control-height);
+        font-size: var(--tr-touch-input-font-size);
+    }
+
+    :global(html[data-tr-input='touch']) .tr-palette__list {
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+
+    :global(html[data-tr-input='touch']) .tr-palette__note {
+        padding: 28px 14px;
+        font-size: 14px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-palette__item {
+        gap: 12px;
+        min-height: 56px;
+        padding: 10px 12px;
+        border-radius: var(--tr-radius);
+        font-size: 15px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-palette__description {
+        font-size: 13px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-palette__group {
+        font-size: 12px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-palette__icon :global(svg) {
+        width: 18px;
+        height: 18px;
+    }
+
+    :global(html[data-tr-form='phone']) .tr-palette-overlay {
+        align-items: stretch;
+        bottom: var(--tr-keyboard-inset, 0px);
+        padding: 0;
+    }
+
+    :global(html[data-tr-form='phone']) .tr-palette {
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        max-height: none;
+        border: 0;
+        border-radius: 0;
+        animation: tr-palette-sheet-in 0.2s var(--tr-ease);
+    }
+
     @media (prefers-reduced-motion: reduce) {
-        .tr-palette {
+        .tr-palette,
+        :global(html[data-tr-form='phone']) .tr-palette {
             animation: none;
         }
+    }
+
+    :global(html[data-tr-input='touch']) .tr-palette__item :global(.tr-shortcut) {
+        display: none;
     }
 </style>

@@ -55,8 +55,10 @@
         text-decoration: none;
     }
 
-    .tr-breadcrumb a:hover {
-        color: var(--tr-accent);
+    @media (hover: hover) {
+        .tr-breadcrumb a:hover {
+            color: var(--tr-accent);
+        }
     }
 
     .tr-breadcrumb a:focus-visible {

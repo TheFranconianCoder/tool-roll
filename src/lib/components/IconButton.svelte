@@ -144,10 +144,12 @@
         }
     }
 
-    .tr-icon-btn:hover:not(:disabled) {
-        background: var(--tr-bg-hover);
-        --tr-icon-btn-marker-ring: 0 0 0 2px var(--tr-bg-hover);
-        color: var(--tr-ink);
+    @media (hover: hover) {
+        .tr-icon-btn:hover:not(:disabled) {
+            background: var(--tr-bg-hover);
+            --tr-icon-btn-marker-ring: 0 0 0 2px var(--tr-bg-hover);
+            color: var(--tr-ink);
+        }
     }
 
     .tr-icon-btn:focus-visible {
@@ -161,16 +163,20 @@
         background: var(--tr-bg-elevated);
     }
 
-    .tr-icon-btn--bordered:hover:not(:disabled) {
-        border-color: var(--tr-line-strong);
+    @media (hover: hover) {
+        .tr-icon-btn--bordered:hover:not(:disabled) {
+            border-color: var(--tr-line-strong);
+        }
     }
 
-    .tr-icon-btn--danger:hover:not(:disabled) {
-        background: var(--tr-danger-soft);
-        --tr-icon-btn-marker-ring:
-            0 0 0 2px var(--tr-danger-soft),
-            0 0 0 2px var(--tr-icon-btn-marker-surface, var(--tr-bg-elevated));
-        color: var(--tr-danger);
+    @media (hover: hover) {
+        .tr-icon-btn--danger:hover:not(:disabled) {
+            background: var(--tr-danger-soft);
+            --tr-icon-btn-marker-ring:
+                0 0 0 2px var(--tr-danger-soft),
+                0 0 0 2px var(--tr-icon-btn-marker-surface, var(--tr-bg-elevated));
+            color: var(--tr-danger);
+        }
     }
 
     .tr-icon-btn.is-active {
@@ -192,4 +198,23 @@
             opacity: 0.7;
         }
     }
+
+    :global(html[data-tr-input='touch']) .tr-icon-btn,
+    :global(html[data-tr-input='touch']) .tr-icon-btn--sm {
+        width: var(--tr-touch-icon-button-size);
+        height: var(--tr-touch-icon-button-size);
+        border-radius: var(--tr-radius);
+    }
+
+    /* Preserve a 48px hit target around the compact 44px icon button. */
+    :global(html[data-tr-input='touch']) .tr-icon-btn::after {
+        content: '';
+        position: absolute;
+        inset: -2px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-icon-btn--sm {
+        --tr-icon-btn-marker-inset: 9px;
+    }
+
 </style>

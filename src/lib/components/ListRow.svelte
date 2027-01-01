@@ -77,8 +77,10 @@
         transition: background 0.14s var(--tr-ease);
     }
 
-    .tr-list-row--button:hover {
-        background: var(--tr-bg-hover);
+    @media (hover: hover) {
+        .tr-list-row--button:hover {
+            background: var(--tr-bg-hover);
+        }
     }
 
     .tr-list-row--button:focus-visible {
@@ -132,4 +134,28 @@
         flex: none;
         color: var(--tr-muted);
     }
+
+    :global(html[data-tr-input='touch']) .tr-list-row {
+        gap: 12px;
+        min-height: 56px;
+        padding: 12px 14px;
+        border-radius: var(--tr-radius);
+        font-size: 15px;
+        line-height: 1.35;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-list-row.is-dense {
+        min-height: var(--tr-touch-row-height);
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-list-row__description {
+        font-size: 13px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-list-row__meta {
+        font-size: 12px;
+    }
+
 </style>

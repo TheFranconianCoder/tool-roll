@@ -118,4 +118,37 @@
             animation: none;
         }
     }
+
+    :global(html[data-tr-input='touch']) .tr-toasts {
+        right: 12px;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        left: 12px;
+        align-items: stretch;
+        gap: 8px;
+        max-width: none;
+    }
+
+    :global(html[data-tr-form='phone']) .tr-toasts {
+        bottom: calc(var(--tr-touch-bottom-nav-height, 60px) + env(safe-area-inset-bottom, 0px) + 12px);
+    }
+
+    :global(html[data-tr-input='touch']) .tr-toast {
+        gap: 10px;
+        min-height: var(--tr-touch-row-height);
+        padding: 12px 14px;
+        border-radius: var(--tr-radius-lg);
+        font-size: 14.5px;
+        line-height: 21px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-toast__icon,
+    :global(html[data-tr-input='touch']) .tr-toast__close {
+        height: 21px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-toast__close {
+        width: 24px;
+        margin-left: auto;
+    }
+
 </style>

@@ -40,7 +40,7 @@
     {rows}
     {disabled}
     {readonly}
-    class={`tr-control tr-textarea ${invalid ? 'is-invalid' : ''} ${mono ? 'is-mono' : ''} ${className}`}
+    class={`tr-control tr-textarea ${invalid ? 'is-invalid' : ''} ${mono ? 'is-mono' : ''} ${readonly ? 'is-readonly' : ''} ${className}`}
     value={value}
     oninput={handleInput}
     aria-invalid={invalid || undefined}
@@ -53,4 +53,10 @@
         resize: vertical;
         line-height: 1.6;
     }
+
+    :global(html[data-tr-input='touch']) textarea.tr-textarea {
+        min-height: 120px;
+        padding: 10px 12px;
+    }
+
 </style>

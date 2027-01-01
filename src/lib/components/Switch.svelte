@@ -104,4 +104,33 @@
         font-size: 11.5px;
         line-height: 1.4;
     }
+
+    :global(html[data-tr-input='touch']) .tr-switch {
+        gap: 12px;
+        min-height: var(--tr-touch-row-height);
+        padding: 4px 0;
+        font-size: 15px;
+        line-height: 1.3;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-switch__track {
+        width: 44px;
+        height: 26px;
+        padding: 0 3px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-switch__thumb {
+        width: 18px;
+        height: 18px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-switch[aria-checked='true'] .tr-switch__thumb {
+        margin-left: 18px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-switch__description {
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
 </style>

@@ -152,8 +152,10 @@
         color: var(--tr-faint);
     }
 
-    .tr-datepicker__trigger:hover:not(:disabled) {
-        border-color: var(--tr-faint);
+    @media (hover: hover) {
+        .tr-datepicker__trigger:hover:not(:disabled) {
+            border-color: var(--tr-faint);
+        }
     }
 
     .tr-datepicker__trigger.is-open,
@@ -204,13 +206,40 @@
         cursor: pointer;
     }
 
-    .tr-datepicker__foot button:hover {
-        background: var(--tr-bg-hover);
-        color: var(--tr-ink);
+    @media (hover: hover) {
+        .tr-datepicker__foot button:hover {
+            background: var(--tr-bg-hover);
+            color: var(--tr-ink);
+        }
     }
 
     .tr-datepicker__foot button:focus-visible {
         outline: 2px solid var(--tr-accent);
         outline-offset: 1px;
     }
+
+    :global(html[data-tr-input='touch']) .tr-datepicker__trigger {
+        gap: 9px;
+        height: var(--tr-touch-control-height);
+        padding: 0 12px;
+        font-size: 15px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-datepicker__panel {
+        padding: 10px 10px 6px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-datepicker__foot {
+        gap: 8px;
+        padding: 8px 2px calc(4px + env(safe-area-inset-bottom, 0px));
+    }
+
+    :global(html[data-tr-input='touch']) .tr-datepicker__foot button {
+        min-width: 48px;
+        height: 44px;
+        padding: 0 12px;
+        border-radius: var(--tr-radius-sm);
+        font-size: 14px;
+    }
+
 </style>

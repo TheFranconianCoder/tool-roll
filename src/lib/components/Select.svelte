@@ -8,7 +8,6 @@
         value?: string;
         options: SelectOption[];
         placeholder?: string;
-        filterable?: boolean;
         compact?: boolean;
         disabled?: boolean;
         invalid?: boolean;
@@ -23,7 +22,6 @@
         value = $bindable(''),
         options,
         placeholder = 'Select…',
-        filterable = false,
         compact = false,
         disabled = false,
         invalid = false,
@@ -39,7 +37,6 @@
         bind:value
         {options}
         {placeholder}
-        {filterable}
         {compact}
         {disabled}
         {invalid}

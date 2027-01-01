@@ -44,7 +44,6 @@
         SectionList,
         Segmented,
         Select,
-        SelectMenu,
         Separator,
         Shortcut,
         SidebarNav,
@@ -65,6 +64,9 @@
         VirtualList,
         applyThemePreset,
         icons,
+        inputProfile,
+        inputProfileLabel,
+        setInputProfileOverride,
         themePresets,
         toast,
         type AccordionItem,
@@ -241,6 +243,14 @@
         { id: 'overview', label: 'Overview', count: 4 },
         { id: 'occurrences', label: 'Occurrences', count: 28 },
         { id: 'history', label: 'History' },
+    ];
+
+    const scrollTabItems: TabItem[] = [
+        ...tabItems,
+        { id: 'reminders', label: 'Reminders', count: 7 },
+        { id: 'sharing', label: 'Sharing' },
+        { id: 'automation', label: 'Automation' },
+        { id: 'import', label: 'Import & export' },
     ];
 
     const menuItems: MenuItem[] = [
@@ -540,6 +550,7 @@ export function completeRoutine(routine: Routine): boolean {
 
     let theme: ThemeMode = $state('auto');
     let themePreset = $state<ThemePreset>('studio');
+    let inputMode = $state<'auto' | 'touch-phone' | 'touch-tablet' | 'pointer'>('auto');
     let settingsOpen = $state(false);
     let settingsCheckUpdates = $state(true);
     let settingsRememberSidebar = $state(true);
@@ -555,6 +566,7 @@ export function completeRoutine(routine: Routine): boolean {
     let activeChip = $state('all');
     let activeSegment = $state('list');
     let activeTab = $state('overview');
+    let scrollTab = $state('overview');
     let search = $state('');
     let name = $state('Turnus');
     let email = $state('not-an-email');
@@ -667,6 +679,33 @@ export function completeRoutine(routine: Routine): boolean {
         applyThemePreset(themePreset);
     });
 
+    $effect(() => {
+        if (inputMode === 'touch-phone') {
+            setInputProfileOverride({
+                primary: 'touch',
+                touch: true,
+                hover: false,
+                formFactor: 'phone',
+            });
+        } else if (inputMode === 'touch-tablet') {
+            setInputProfileOverride({
+                primary: 'touch',
+                touch: true,
+                hover: false,
+                formFactor: 'tablet',
+            });
+        } else if (inputMode === 'pointer') {
+            setInputProfileOverride({
+                primary: 'pointer',
+                touch: false,
+                hover: true,
+                formFactor: 'desktop',
+            });
+        } else {
+            setInputProfileOverride(null);
+        }
+    });
+
     function runAction(): void {
         working = true;
         setTimeout(() => {
@@ -737,11 +776,15 @@ export function completeRoutine(routine: Routine): boolean {
             <div class="demo-sidebar__foot tr-sidebar-footer">
                 <div class="demo-sidebar__foot-row">
                     <span>Tool Roll</span>
-                    <span class="tr-mono">v0.8.1</span>
+                    <span class="tr-mono">v0.9.0</span>
                 </div>
                 <div class="demo-sidebar__foot-row">
                     <span>Theme</span>
                     <span>{activeThemePreset.name} · {themeModeLabel}</span>
+                </div>
+                <div class="demo-sidebar__foot-row">
+                    <span>Input</span>
+                    <span>{inputProfileLabel()} · {inputProfile.size}</span>
                 </div>
                 <div class="demo-sidebar__foot-row">
                     <span>Catalog</span>
@@ -756,9 +799,14 @@ export function completeRoutine(routine: Routine): boolean {
     {/snippet}
     {#snippet topbar()}
         <div class="demo-topbar__actions">
-            <Button variant="secondary" onclick={() => (paletteOpen = true)}>
+            <Button
+                variant="secondary"
+                class="demo-topbar__command"
+                ariaLabel="Command palette"
+                onclick={() => (paletteOpen = true)}
+            >
                 {#snippet icon()}<Icon name="command" size={14} />{/snippet}
-                Command palette
+                <span class="demo-topbar__command-label">Command palette</span>
             </Button>
         </div>
     {/snippet}
@@ -922,7 +970,7 @@ export function completeRoutine(routine: Routine): boolean {
                                 <Badge tone="success">Synced</Badge>
                                 <Badge tone="warning">Scheduled</Badge>
                                 <Badge tone="danger">Conflict</Badge>
-                                <Badge tone="info" mono>v0.8.1</Badge>
+                                <Badge tone="info" mono>v0.9.0</Badge>
                             </div>
                             <div class="demo-row">
                                 <Chip>Neutral</Chip>
@@ -983,7 +1031,7 @@ export function completeRoutine(routine: Routine): boolean {
                             <FormField label="Cadence" forId="demo-cadence" hint="Rules are stored with a local timezone.">
                                 <Input id="demo-cadence" value="Every 6 weeks" mono readonly />
                             </FormField>
-                            <FormField label="Config path" forId="demo-mono-path" hint="Mono option: Fira Code at the same 13px size.">
+                            <FormField label="Config path" forId="demo-mono-path" hint="Mono option: Fira Code at the same control size.">
                                 <Input id="demo-mono-path" bind:value={monoPath} mono />
                             </FormField>
                             <FormField label="Namespace key" forId="demo-mono-key" hint="Use mono for identifiers, paths and versions.">
@@ -1001,14 +1049,13 @@ export function completeRoutine(routine: Routine): boolean {
                     </DemoCard>
                     <DemoCard title="Selection & toggles" description="Styled dropdowns, segmented controls, checkboxes and switches.">
                         <div class="demo-stack">
-                            <FormField label="Recurrence" forId="demo-cadence-menu" hint="Filterable menu with keyboard navigation.">
-                                <SelectMenu
+                            <FormField label="Recurrence" forId="demo-cadence-menu" hint="Auto-suggest: type to filter, pick an interval.">
+                                <Combobox
                                     id="demo-cadence-menu"
                                     ariaLabel="Recurrence"
                                     bind:value={cadence}
                                     options={cadenceOptions}
-                                    filterable
-                                    filterPlaceholder="Filter intervals…"
+                                    placeholder="Search cadence…"
                                 />
                             </FormField>
                             <div class="demo-row demo-row--space">
@@ -1511,7 +1558,10 @@ export function completeRoutine(routine: Routine): boolean {
 
             <section id="navigation" class="demo-section" hidden={activeSection !== 'navigation'}>
                 <div class="demo-grid">
-                    <DemoCard title="Tabs" description="Underline tabs with optional counts.">
+                    <DemoCard
+                        title="Tabs"
+                        description="Underline tabs with optional counts. Overflowing tabs fade their text at the edges and show arrow hints; desktop arrows are buttons that shift one tab."
+                    >
                         <Tabs items={tabItems} bind:value={activeTab} ariaLabel="Routine sections" />
                         <div class="demo-tabs-panel">
                             {#if activeTab === 'overview'}
@@ -1524,6 +1574,14 @@ export function completeRoutine(routine: Routine): boolean {
                                 <h3>History</h3>
                                 <p>Immutable completion events and rule edits, ordered by device time.</p>
                             {/if}
+                        </div>
+                        <div class="demo-tabs-scroll">
+                            <p class="demo-kicker">Scrollable tabs · {scrollTab}</p>
+                            <Tabs
+                                items={scrollTabItems}
+                                bind:value={scrollTab}
+                                ariaLabel="All routine sections"
+                            />
                         </div>
                     </DemoCard>
                     <DemoCard title="Timeline" description="Vertical event history with semantic markers.">
@@ -1823,6 +1881,24 @@ export function completeRoutine(routine: Routine): boolean {
                     { value: 'dark', label: 'Dark' },
                 ]}
                 onchange={value => (theme = value as ThemeMode)}
+            />
+        </FormField>
+        <FormField
+            label="Input profile"
+            forId="demo-settings-input"
+            hint="Overrides pointer, hover and form factor for testing the touch layout."
+        >
+            <Select
+                id="demo-settings-input"
+                value={inputMode}
+                options={[
+                    { value: 'auto', label: `Auto (${inputProfileLabel(inputProfile)})` },
+                    { value: 'touch-phone', label: 'Touch phone' },
+                    { value: 'touch-tablet', label: 'Touch tablet' },
+                    { value: 'pointer', label: 'Pointer desktop' },
+                ]}
+                onchange={value =>
+                    (inputMode = value as 'auto' | 'touch-phone' | 'touch-tablet' | 'pointer')}
             />
         </FormField>
     </div>

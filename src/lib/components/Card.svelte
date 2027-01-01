@@ -174,4 +174,36 @@
         padding: 10px 14px;
         border-top: 1px solid var(--tr-line);
     }
+
+    :global(html[data-tr-input='touch']) .tr-card__head {
+        gap: 12px;
+        padding: 14px 16px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-card--sm .tr-card__head {
+        padding: 12px 14px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-card__title {
+        font-size: 15px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-card__description {
+        font-size: 13px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-card__body {
+        padding: 16px;
+        --tr-stat-padding: 12px 14px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-card--sm .tr-card__body {
+        padding: 12px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-card__footer {
+        gap: 10px;
+        padding: 12px 16px;
+    }
+
 </style>

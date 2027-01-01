@@ -171,6 +171,7 @@
         flex-direction: column;
         gap: 1px;
         overflow-y: auto;
+        overscroll-behavior: contain;
         padding: 4px;
     }
 
@@ -198,20 +199,32 @@
         cursor: pointer;
     }
 
-    .tr-action-menu__item:hover:not(:disabled),
     .tr-action-menu__item:focus-visible {
         outline: none;
         background: var(--tr-bg-hover);
         color: var(--tr-ink);
     }
 
+    @media (hover: hover) {
+        .tr-action-menu__item:hover:not(:disabled) {
+            outline: none;
+            background: var(--tr-bg-hover);
+            color: var(--tr-ink);
+        }
+    }
+
     .tr-action-menu__item.is-danger {
         color: var(--tr-danger);
     }
 
-    .tr-action-menu__item.is-danger:hover:not(:disabled),
     .tr-action-menu__item.is-danger:focus-visible {
         background: var(--tr-danger-soft);
+    }
+
+    @media (hover: hover) {
+        .tr-action-menu__item.is-danger:hover:not(:disabled) {
+            background: var(--tr-danger-soft);
+        }
     }
 
     .tr-action-menu__item:disabled {
@@ -243,5 +256,31 @@
     .tr-action-menu__description {
         color: var(--tr-muted);
         font-size: 11px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-action-menu__list {
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+
+    :global(html[data-tr-input='touch']) .tr-action-menu__item {
+        gap: 10px;
+        min-height: var(--tr-touch-row-height);
+        padding: 10px 12px;
+        border-radius: var(--tr-radius-sm);
+        font-size: 15px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-action-menu__icon :global(svg) {
+        width: 18px;
+        height: 18px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-action-menu__description {
+        font-size: 12.5px;
+    }
+
+
+    :global(html[data-tr-input='touch']) .tr-action-menu__item :global(.tr-shortcut) {
+        display: none;
     }
 </style>

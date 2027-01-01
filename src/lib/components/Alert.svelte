@@ -90,4 +90,20 @@
     .tr-alert__text {
         overflow-wrap: anywhere;
     }
+
+    :global(html[data-tr-input='touch']) .tr-alert {
+        grid-template-columns: 18px minmax(0, 1fr);
+        column-gap: 10px;
+        row-gap: 4px;
+        padding: 12px 14px;
+        border-radius: var(--tr-radius-lg);
+        font-size: 14px;
+        line-height: 21px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-alert__icon {
+        width: 18px;
+        height: 21px;
+    }
+
 </style>

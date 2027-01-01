@@ -1,4 +1,4 @@
 [tools]
 node = "26.13.0"
-pnpm = "11.13.1"
+pnpm = "12.31.0"
 github-cli = "2.103.3"

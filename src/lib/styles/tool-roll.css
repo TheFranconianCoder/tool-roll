@@ -141,6 +141,22 @@ select,
     --tr-radius-xl: 16px;
     --tr-radius-pill: 999px;
     --tr-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    /* Touch profile (data-tr-input='touch'). The desktop layout keeps its
+       compact sizes; touch surfaces opt into these targets and spacing. */
+    --tr-touch-target: 48px;
+    --tr-touch-target-sm: 40px;
+    --tr-touch-button-height: 42px;
+    --tr-touch-button-height-sm: 40px;
+    --tr-touch-button-height-lg: 44px;
+    --tr-touch-icon-button-size: 44px;
+    --tr-touch-control-height: 48px;
+    --tr-touch-row-height: 48px;
+    --tr-touch-gap: 8px;
+    --tr-touch-font-size: 14px;
+    --tr-touch-input-font-size: 16px;
+    --tr-touch-bottom-nav-height: 60px;
+    --tr-touch-sheet-radius: 20px;
     color-scheme: light;
 }
 
@@ -1186,6 +1202,24 @@ select,
         box-shadow 0.14s var(--tr-ease);
 }
 
+/* Touch profile: 16px inputs avoid mobile browser focus zoom and fixed
+   heights become minimum heights so large system font scales can grow. */
+html[data-tr-input='touch'] {
+    -webkit-tap-highlight-color: transparent;
+}
+
+html[data-tr-input='touch'] button,
+html[data-tr-input='touch'] a,
+html[data-tr-input='touch'] [role='button'] {
+    touch-action: manipulation;
+}
+
+html[data-tr-input='touch'] .tr-control {
+    min-height: var(--tr-touch-control-height);
+    height: auto;
+    font-size: var(--tr-touch-input-font-size);
+}
+
 .tr-control::placeholder {
     color: var(--tr-faint);
 }
@@ -1207,6 +1241,21 @@ select,
 
 .tr-control.is-mono {
     font-family: var(--tr-font-mono);
+}
+
+/* Read-only fields stay focusable and selectable but look clearly inert:
+   muted fill, dashed line and no focus glow. */
+.tr-control.is-readonly {
+    border-style: dashed;
+    border-color: var(--tr-line);
+    background: var(--tr-bg-muted);
+    color: var(--tr-ink-2);
+    cursor: default;
+}
+
+.tr-control.is-readonly:focus {
+    border-color: var(--tr-line-strong);
+    box-shadow: none;
 }
 
 .tr-mono {

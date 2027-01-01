@@ -185,9 +185,11 @@
         cursor: pointer;
     }
 
-    .tr-calendar__day:hover:not(:disabled) {
-        background: var(--tr-bg-hover);
-        color: var(--tr-ink);
+    @media (hover: hover) {
+        .tr-calendar__day:hover:not(:disabled) {
+            background: var(--tr-bg-hover);
+            color: var(--tr-ink);
+        }
     }
 
     .tr-calendar__day.is-outside {
@@ -199,12 +201,14 @@
         font-weight: 650;
     }
 
-    .tr-calendar__day.is-selected,
-    .tr-calendar__day.is-selected:hover {
-        border-color: var(--tr-accent);
-        background: var(--tr-accent);
-        color: var(--tr-accent-ink);
-        font-weight: 650;
+    @media (hover: hover) {
+        .tr-calendar__day.is-selected,
+        .tr-calendar__day.is-selected:hover {
+            border-color: var(--tr-accent);
+            background: var(--tr-accent);
+            color: var(--tr-accent-ink);
+            font-weight: 650;
+        }
     }
 
     .tr-calendar__day:focus-visible {
@@ -216,4 +220,40 @@
         opacity: 0.35;
         cursor: not-allowed;
     }
+
+    :global(html[data-tr-input='touch']) .tr-calendar {
+        padding: 10px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-calendar__head {
+        gap: 8px;
+        margin-bottom: 8px;
+        min-height: 44px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-calendar__month {
+        font-size: 15px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-calendar__head :global(.tr-icon-btn) {
+        width: 44px;
+        height: 44px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-calendar__weekdays {
+        margin-bottom: 5px;
+        font-size: 11px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-calendar__weekdays,
+    :global(html[data-tr-input='touch']) .tr-calendar__grid {
+        gap: 3px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-calendar__day {
+        height: 42px;
+        border-radius: var(--tr-radius-sm);
+        font-size: 14px;
+    }
+
 </style>

@@ -126,4 +126,30 @@
     .tr-diff__operator {
         text-rendering: geometricPrecision;
     }
+
+    :global(html[data-tr-input='touch']) .tr-diff {
+        border-radius: var(--tr-radius-lg);
+        font-size: 13px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-diff__line {
+        height: 30px;
+        padding: 8px 0;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-diff__no {
+        width: 42px;
+        padding: 0 8px;
+        font-size: 11.5px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-diff__marker {
+        width: 24px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-diff__content {
+        padding: 0 14px 0 2px;
+    }
+
 </style>

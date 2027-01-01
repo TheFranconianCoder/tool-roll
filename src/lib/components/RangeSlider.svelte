@@ -62,6 +62,11 @@
         const upper = finish ?? start;
         const lower = Math.min(clamp(next), upper);
         value = lower;
+        // The native range input keeps the pointer value when the clamped
+        // state equals the previous value; write it back explicitly so a
+        // handle cannot visually cross its partner.
+        if (startInput) startInput.value = String(lower);
+        if (endInput && upper !== undefined) endInput.value = String(upper);
         oninput?.(lower, upper);
     }
 
@@ -69,6 +74,8 @@
         const lower = start;
         const upper = Math.max(clamp(next), lower);
         end = upper;
+        if (endInput) endInput.value = String(upper);
+        if (startInput) startInput.value = String(lower);
         oninput?.(lower, upper);
     }
 
@@ -319,4 +326,34 @@
         opacity: 0.5;
         cursor: not-allowed;
     }
+
+    :global(html[data-tr-input='touch']) .tr-range {
+        --tr-range-track-height: 8px;
+        --tr-range-thumb-size: 24px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-range__head {
+        margin-bottom: 4px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-range__head label,
+    :global(html[data-tr-input='touch']) .tr-range__label {
+        font-size: 14px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-range__value {
+        font-size: 12.5px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-range__single,
+    :global(html[data-tr-input='touch']) .tr-range__slider,
+    :global(html[data-tr-input='touch']) .tr-range__input {
+        height: 44px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-range__input::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+    }
+
 </style>

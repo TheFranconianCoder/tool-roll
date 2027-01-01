@@ -107,4 +107,29 @@
         font-size: 11.5px;
         line-height: 1.4;
     }
+
+    :global(html[data-tr-input='touch']) .tr-checkbox {
+        gap: 12px;
+        min-height: var(--tr-touch-row-height);
+        padding: 4px 0;
+        font-size: 15px;
+        line-height: 1.3;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-checkbox__box {
+        width: 22px;
+        height: 22px;
+        border-radius: 5px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-checkbox__box svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-checkbox__description {
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
 </style>

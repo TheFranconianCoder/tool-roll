@@ -88,9 +88,11 @@
             color 0.14s var(--tr-ease);
     }
 
-    .tr-btn:hover:not(:disabled) {
-        background: var(--tr-bg-hover);
-        color: var(--tr-ink);
+    @media (hover: hover) {
+        .tr-btn:hover:not(:disabled) {
+            background: var(--tr-bg-hover);
+            color: var(--tr-ink);
+        }
     }
 
     .tr-btn:focus-visible {
@@ -109,9 +111,11 @@
         border-color: transparent;
     }
 
-    .tr-btn--primary:hover:not(:disabled) {
-        background: var(--tr-accent-hover);
-        color: var(--tr-accent-ink);
+    @media (hover: hover) {
+        .tr-btn--primary:hover:not(:disabled) {
+            background: var(--tr-accent-hover);
+            color: var(--tr-accent-ink);
+        }
     }
 
     .tr-btn--secondary {
@@ -120,19 +124,23 @@
         color: var(--tr-ink-2);
     }
 
-    .tr-btn--secondary:hover:not(:disabled) {
-        background: var(--tr-bg-hover);
-        border-color: var(--tr-faint);
-        color: var(--tr-ink);
+    @media (hover: hover) {
+        .tr-btn--secondary:hover:not(:disabled) {
+            background: var(--tr-bg-hover);
+            border-color: var(--tr-faint);
+            color: var(--tr-ink);
+        }
     }
 
     .tr-btn--ghost {
         color: var(--tr-muted);
     }
 
-    .tr-btn--ghost:hover:not(:disabled) {
-        background: var(--tr-bg-hover);
-        color: var(--tr-ink);
+    @media (hover: hover) {
+        .tr-btn--ghost:hover:not(:disabled) {
+            background: var(--tr-bg-hover);
+            color: var(--tr-ink);
+        }
     }
 
     .tr-btn--danger {
@@ -140,9 +148,11 @@
         color: var(--tr-danger);
     }
 
-    .tr-btn--danger:hover:not(:disabled) {
-        background: var(--tr-danger);
-        color: #fff;
+    @media (hover: hover) {
+        .tr-btn--danger:hover:not(:disabled) {
+            background: var(--tr-danger);
+            color: #fff;
+        }
     }
 
     .tr-btn--sm {
@@ -235,4 +245,42 @@
             opacity: 0.7;
         }
     }
+
+    :global(html[data-tr-input='touch']) .tr-btn {
+        gap: 8px;
+        min-height: var(--tr-touch-button-height);
+        height: var(--tr-touch-button-height);
+        padding: 0 14px;
+        font-size: 14px;
+    }
+
+    /* Keep the 42px visual button compact but preserve a 48px hit target. */
+    :global(html[data-tr-input='touch']) .tr-btn::after {
+        content: '';
+        position: absolute;
+        inset: -3px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-btn--sm {
+        min-height: var(--tr-touch-button-height-sm);
+        height: var(--tr-touch-button-height-sm);
+        padding: 0 11px;
+        font-size: 13px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-btn--sm::after {
+        inset: -4px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-btn--lg {
+        min-height: var(--tr-touch-button-height-lg);
+        height: var(--tr-touch-button-height-lg);
+        padding: 0 18px;
+        font-size: 15px;
+    }
+
+    :global(html[data-tr-input='touch']) .tr-btn--lg::after {
+        inset: -2px;
+    }
+
 </style>
